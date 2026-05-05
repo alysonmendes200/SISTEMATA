@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de ATA SRP — Chã de Alegria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<style>
+:root{--azul:#0D2137;--azul-medio:#1A3A5C;--azul-claro:#2C5F8A;--ouro:#C8960C;--ouro-claro:#F0B429;--cinza-bg:#F4F6F9;--cinza-card:#FFFFFF;--cinza-borda:#D8E0EA;--texto:#1A2733;--texto-suave:#5A6B7A;--sucesso:#0D7A4A;--erro:#C0392B;--verde-bg:#E8F5EE;--vermelho-bg:#FDEDEC;--sombra:0 2px 16px rgba(13,33,55,.10);--sombra-hover:0 6px 28px rgba(13,33,55,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--cinza-bg);color:var(--texto);min-height:100vh}
+header{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-medio) 60%,var(--azul-claro) 100%);color:white;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.25)}
+.header-inner{display:flex;align-items:center;gap:18px;padding:14px 32px;max-width:1400px;margin:0 auto}
+.header-brasao{width:46px;height:46px;background:var(--ouro);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.header-titulo h1{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700}
+.header-titulo p{font-size:.72rem;opacity:.7;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+.header-badge{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:4px 14px;font-size:.7rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em}
+.main-layout{max-width:1400px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:18px;position:sticky;top:86px}
+.card{background:var(--cinza-card);border-radius:12px;border:1px solid var(--cinza-borda);box-shadow:var(--sombra);overflow:hidden}
+.card-header{background:var(--azul);color:white;padding:12px 18px;font-size:.72rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card-header .dot{width:6px;height:6px;border-radius:50%;background:var(--ouro)}
+.card-body{padding:18px}
+label{display:block;font-size:.75rem;font-weight:600;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+input,select,textarea{width:100%;border:1.5px solid var(--cinza-borda);border-radius:7px;padding:9px 12px;font-size:.88rem;font-family:'IBM Plex Sans',sans-serif;color:var(--texto);background:var(--cinza-bg);transition:border-color .15s,box-shadow .15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--azul-claro);box-shadow:0 0 0 3px rgba(44,95,138,.12);background:white}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:11px 18px;border-radius:8px;border:none;font-size:.85rem;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;letter-spacing:.02em;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,var(--azul),var(--azul-claro));color:white;box-shadow:0 2px 10px rgba(13,33,55,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(13,33,55,.35)}
+.btn-ouro{background:linear-gradient(135deg,var(--ouro),var(--ouro-claro));color:var(--azul);box-shadow:0 2px 10px rgba(200,150,12,.30)}
+.btn-ouro:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(200,150,12,.42)}
+.btn-secundario{background:white;color:var(--azul);border:1.5px solid var(--cinza-borda)}
+.btn-secundario:hover{background:var(--cinza-bg)}
+.content{display:flex;flex-direction:column;gap:20px}
+.upload-zone{border:2px dashed var(--cinza-borda);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--cinza-bg)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--azul-claro);background:#E8F0F8}
+.upload-zone .icon{font-size:2rem;margin-bottom:8px}
+.upload-zone p{font-size:.82rem;color:var(--texto-suave)}
+.upload-zone strong{color:var(--azul)}
+.itens-table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--cinza-borda)}
+.itens-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.itens-table th{background:var(--azul);color:white;padding:9px 10px;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.itens-table td{padding:7px 10px;border-bottom:1px solid var(--cinza-borda);vertical-align:middle}
+.itens-table tr:hover td{background:#F0F4FA}
+.itens-table tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.tag-verde{background:var(--verde-bg);color:var(--sucesso)}
+.tag-azul{background:#E8F0F8;color:var(--azul)}
+.empresa-card{border:1.5px solid var(--cinza-borda);border-radius:10px;overflow:hidden;margin-bottom:12px;transition:box-shadow .15s}
+.empresa-card:hover{box-shadow:var(--sombra-hover)}
+.empresa-card-header{background:linear-gradient(90deg,#1A3A5C,#2C5F8A);color:white;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.empresa-card-header .nome{font-weight:600;font-size:.88rem}
+.empresa-card-header .cnpj{font-family:'IBM Plex Mono',monospace;font-size:.72rem;opacity:.8}
+.empresa-card-body{padding:12px 16px}
+.alert{padding:12px 16px;border-radius:8px;font-size:.83rem;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.alert-info{background:#E8F0F8;border-left:3px solid var(--azul-claro);color:var(--azul)}
+.alert-sucesso{background:var(--verde-bg);border-left:3px solid var(--sucesso);color:var(--sucesso)}
+.alert-erro{background:var(--vermelho-bg);border-left:3px solid var(--erro);color:var(--erro)}
+.alert-aviso{background:#FEF9E7;border-left:3px solid var(--ouro);color:#7D5A00}
+.total-destaque{background:linear-gradient(135deg,var(--azul),var(--azul-claro));color:white;border-radius:10px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.total-destaque .label{font-size:.75rem;opacity:.8;font-family:'IBM Plex Mono',monospace;text-transform:uppercase}
+.total-destaque .valor{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700}
+.orgao-pill{display:inline-flex;align-items:center;gap:5px;background:#E8F0F8;border:1px solid #BED0E8;border-radius:16px;padding:3px 10px;font-size:.73rem;font-weight:600;color:var(--azul);margin:2px;cursor:pointer;transition:all .15s;user-select:none}
+.orgao-pill:hover{background:var(--azul);color:white}
+.orgao-pill.selected{background:var(--azul);color:white;border-color:var(--azul)}
+.sec-tag{display:inline-flex;align-items:center;gap:4px;background:var(--azul);color:white;border-radius:12px;padding:3px 10px;font-size:.73rem;font-weight:600;margin:2px}
+.sec-tag .rem{cursor:pointer;opacity:.7;font-size:.8rem;margin-left:2px}
+.sec-tag .rem:hover{opacity:1}
+@media(max-width:1000px){.main-layout{grid-template-columns:1fr}.sidebar{position:static}}
+.valor-brl{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--azul)}
+.mapa-orgao{margin-bottom:12px;border:1px solid var(--cinza-borda);border-radius:8px;overflow:hidden}
+.mapa-orgao-header{background:var(--azul);color:white;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem;font-family:'IBM Plex Mono',monospace}
+.mapa-orgao-body{padding:8px 10px;max-height:110px;overflow-y:auto}
+.mapa-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--cinza-borda);font-size:.73rem}
+.mapa-row:last-child{border-bottom:none}
+.mapa-num{font-family:'IBM Plex Mono';font-weight:700;color:var(--azul)}
+.mapa-emp{color:var(--texto-suave);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapa-vazio{text-align:center;color:var(--texto-suave);font-size:.78rem;padding:10px;font-style:italic}
+.prox-badge{background:var(--ouro-claro);color:var(--azul);border-radius:10px;padding:1px 7px;font-weight:700;font-size:.7rem}
+.mt8{margin-top:8px}
+.mb0{margin-bottom:0}
+.flex{display:flex;align-items:center;gap:8px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+select option{font-family:'IBM Plex Sans',sans-serif}
+input[type="file"]{display:none}
+.empresa-lotes-count{background:var(--ouro);color:var(--azul);border-radius:12px;padding:1px 8px;font-size:.7rem;font-weight:700;font-family:'IBM Plex Mono',monospace}
+textarea{resize:vertical;min-height:60px}
+.helper-text{font-size:.72rem;color:var(--texto-suave);margin-top:3px;font-style:italic}
+.cnpj-box{background:linear-gradient(135deg,#E8F0F8,#F0F4FA);border:1px solid #BED0E8;border-radius:10px;padding:14px 16px;margin-top:10px;font-size:.82rem}
+.cnpj-box .empresa-nome{font-weight:700;color:var(--azul);font-size:.9rem;margin-bottom:6px}
+.cnpj-box .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;color:var(--texto-suave)}
+.cnpj-box .info-item{font-size:.77rem}
+.cnpj-box .info-item strong{color:var(--texto);font-weight:600}
+.loading-cnpj{display:flex;align-items:center;gap:8px;color:var(--azul-claro);font-size:.8rem;margin-top:8px}
+.spinner{width:14px;height:14px;border:2px solid var(--cinza-borda);border-top-color:var(--azul-claro);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Preview ATA */
+.ata-preview{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.65;color:#111}
+.ata-preview h2{text-align:center;font-size:11pt;font-weight:bold;margin-bottom:4px}
+.ata-preview .cabecalho{text-align:center;margin-bottom:20px}
+.ata-preview .corpo{text-align:justify;text-indent:2cm;margin-bottom:12px}
+.ata-preview table{width:100%;border-collapse:collapse;font-size:9pt;margin:14px 0}
+.ata-preview table th{background:#1A3A5C;color:white;padding:6px 8px;font-weight:bold;text-align:center}
+.ata-preview table td{border:1px solid #ccc;padding:5px 7px;vertical-align:top}
+.ata-preview table tr:nth-child(even) td{background:#f5f7fa}
+.ata-preview table .total-row td{background:#E8F0F8;font-weight:bold}
+.ata-preview .clausula-titulo{font-weight:bold;margin-top:16px;margin-bottom:4px}
+.ata-preview .clausula-item{text-align:justify;text-indent:1cm;margin-bottom:5px}
+/* MODAL */
+#previewModal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,20,35,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+#previewModal.aberto{display:flex}
+.modal-inner{background:white;border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.45);width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-header{background:linear-gradient(135deg,var(--azul),var(--azul-claro));color:white;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.modal-label{font-family:'IBM Plex Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;flex:1;display:flex;align-items:center;gap:8px}
+.modal-label .dot{width:6px;height:6px;border-radius:50%;background:var(--ouro);display:inline-block;flex-shrink:0}
+.btn-fechar{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;border-radius:7px;width:34px;height:34px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.btn-fechar:hover{background:rgba(255,255,255,.28)}
+.modal-body{flex:1;overflow-y:auto;padding:36px 48px}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--cinza-borda);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;background:var(--cinza-bg)}
+select.modal-select{font-size:.78rem;padding:5px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:white;cursor:pointer;max-width:260px;width:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brasao">⚖️</div>
+    <div class="header-titulo">
+      <h1>Gerador de Ata de Registro de Preços</h1>
+      <p>Prefeitura Municipal de Chã de Alegria — Lei 14.133/2021</p>
+    </div>
+    <div class="header-badge">BNC → ATA SRP</div>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 1 · Planilha de Vencedores (BNC)</div>
+      <div class="card-body">
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('xlsxInput').click()">
+          <div class="icon">📊</div>
+          <p><strong>Clique ou arraste</strong> o relatório de vencedores exportado do BNC</p>
+          <p style="margin-top:4px;font-size:.73rem">Arquivo .xlsx</p>
+        </div>
+        <input type="file" id="xlsxInput" accept=".xlsx,.xls" onchange="carregarPlanilha(this)">
+        <div id="planilhaStatus"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 2 · Dados do Processo Licitatório</div>
+      <div class="card-body">
+
+        <div class="field">
+          <label>Órgão Gerenciador</label>
+          <select id="orgaoGerenciador" onchange="atualizarOrgao()">
+            <optgroup label="Prefeitura Municipal">
+              <option value="PMCA">PMCA — Prefeitura Municipal de Chã de Alegria</option>
+            </optgroup>
+            <optgroup label="Fundos Municipais">
+              <option value="FMS">FMS — Fundo Municipal de Saúde</option>
+              <option value="FME">FME — Fundo Municipal de Educação</option>
+              <option value="FMAS">FMAS — Fundo Municipal de Assistência Social</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Nº Processo</label>
+            <input type="text" id="numProcesso" placeholder="Ex: 011/2026">
+          </div>
+          <div class="field">
+            <label>Nº Pregão</label>
+            <input type="text" id="numPregao" placeholder="Ex: 004/2026">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Data de Homologação</label>
+          <input type="date" id="dataHomologacao">
+        </div>
+
+        <div class="field">
+          <label>Data de Assinatura da Ata</label>
+          <input type="date" id="dataAssinatura">
+        </div>
+
+        <div class="field">
+          <label>Objeto da Licitação</label>
+          <textarea id="objetoLicitacao" rows="3" placeholder="Ex: Registro de Preços, pelo prazo de 12 (doze) meses, para futura aquisição..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Secretaria(s) Participante(s)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+            <span class="orgao-pill" data-val="Secretaria Municipal de Saúde" onclick="toggleSecretaria(this)">Saúde</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Educação" onclick="toggleSecretaria(this)">Educação</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Assistência Social" onclick="toggleSecretaria(this)">Assist. Social</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Administração" onclick="toggleSecretaria(this)">Administração</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Obras" onclick="toggleSecretaria(this)">Obras</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Finanças" onclick="toggleSecretaria(this)">Finanças</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="secretariaCustom" placeholder="Outra secretaria..." style="flex:1">
+            <button onclick="adicionarSecretariaCustom()" class="btn btn-secundario" style="width:auto;padding:8px 12px;font-size:.78rem">+ Add</button>
+          </div>
+          <div id="secretariasSelecionadas" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;min-height:28px"></div>
+          <div class="helper-text">Selecione uma ou mais secretarias. Clique novamente para remover.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 3 · Numeração das Atas</div>
+      <div class="card-body">
+        <div class="field">
+          <label>Número Inicial da Ata</label>
+          <input type="number" id="numAtaInicial" placeholder="Ex: 8" min="1" max="999">
+          <div class="helper-text" id="dicaNumeracao">Sequência automática, uma ata por empresa</div>
+        </div>
+        <div id="previewNumeracao"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 4 · Mapa de Atas Geradas</div>
+      <div class="card-body" style="padding:12px">
+        <div id="mapaAtasContent">
+          <div class="mapa-vazio">Nenhuma ata gerada ainda nesta sessão</div>
+        </div>
+        <button onclick="limparMapa()" class="btn btn-secundario" style="width:100%;margin-top:10px;padding:7px;font-size:.75rem">🗑️ Limpar Histórico de Numeração</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <div id="alertaArea"></div>
+
+    <div class="card" id="cardEmpresas" style="display:none">
+      <div class="card-header"><span class="dot"></span> Empresas Vencedoras — Revisão e Complemento de Dados</div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          ℹ️ Os dados são consultados automaticamente via CNPJ. Complete o representante legal, CPF e RG de cada empresa.
+        </div>
+        <div id="empresasContainer"></div>
+      </div>
+    </div>
+
+    <div class="card" id="cardResumo" style="display:none">
+      <div class="card-header"><span class="dot"></span> Resumo da Licitação</div>
+      <div class="card-body">
+        <div id="resumoContent"></div>
+      </div>
+    </div>
+
+    <div class="card" id="cardAcoes" style="display:none">
+      <div class="card-header"><span class="dot"></span> Ações Finais</div>
+      <div class="card-body">
+        <div id="statusGeracao"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">
+          <button class="btn btn-secundario" onclick="abrirPreviewModal()" style="padding:14px">
+            👁 Pré-visualizar Ata
+          </button>
+          <button class="btn btn-ouro" onclick="gerarTodasAtas()" style="padding:14px;font-size:.95rem">
+            📄 Gerar Todas as Atas (.docx)
+          </button>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px;margin-bottom:0">
+          💡 Revise os dados das empresas antes de gerar. Os arquivos Word serão baixados automaticamente, um por empresa.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL PRÉ-VISUALIZAÇÃO -->
+<div id="previewModal">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <div class="modal-label">
+        <span class="dot"></span>
+        Pré-visualização — <span id="previewEmpresaNome">Empresa</span>
+      </div>
+      <select id="seletorEmpresaPreview" class="modal-select" onchange="renderizarPreview()"></select>
+      <button class="btn-fechar" onclick="fecharPreviewModal()" title="Fechar (ESC)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ata-preview" id="ataPreviewContent"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secundario" onclick="fecharPreviewModal()" style="width:auto;padding:9px 22px">Fechar</button>
+      <button class="btn btn-ouro" onclick="fecharPreviewModal();setTimeout(gerarTodasAtas,100)" style="width:auto;padding:9px 22px">📄 Gerar Atas (.docx)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+//  ÓRGÃOS
+// =============================================
+const ORGAOS = {
+  PMCA: {
+    nome: 'PREFEITURA MUNICIPAL DE CHÃ DE ALEGRIA',
+    cnpj: '11.049.798/0001-82',
+    endereco: 'Rua Siqueira Campos, 109, Centro, Chã de Alegria-PE',
+    comarca: 'Glória do Goitá',
+    representante: 'Marcos Gomes do Amaral',
+    qualificacaoRep: 'brasileiro, casado, Comerciante',
+    portariaRep: 'Ata da Sessão de Posse datada em 01/01/2025',
+    cpfRep: '800.617.614-00',
+    intro: 'a PREFEITURA MUNICIPAL DE CHÃ DE ALEGRIA',
+    preposicao: 'neste ato representada pelo Chefe do Poder Executivo Municipal',
+  },
+  FMS: {
+    nome: 'FUNDO MUNICIPAL DE SAÚDE DE CHÃ DE ALEGRIA',
+    cnpj: '12.397.007/0001-78',
+    endereco: 'Rua Siqueira Campos Nº 109 – Centro – Chã de Alegria - PE',
+    comarca: 'Glória do Goitá',
+    representante: 'Elisângela Maria de Santana Amaral',
+    qualificacaoRep: 'Brasileira, Casada, Enfermeira',
+    portariaRep: 'Portaria 003/2025, datada de 02/01/2025',
+    cpfRep: '820.783.864-72',
+    intro: 'a Prefeitura Municipal de Chã de Alegria, através da SECRETARIA DE SAÚDE e do FUNDO MUNICIPAL DE SAÚDE',
+    preposicao: 'representada pela sua gestora',
+  },
+  FME: {
+    nome: 'FUNDO MUNICIPAL DE EDUCAÇÃO DE CHÃ DE ALEGRIA',
+    cnpj: '06.087.991/0001-78',
+    endereco: 'Rua Presidente João Pessoa, N° 011, Casa – Centro – Chã de Alegria-PE',
+    comarca: 'Glória do Goitá',
+    representante: 'Josilene da Silva Santos',
+    qualificacaoRep: 'brasileira, Administradora',
+    rgRep: '8.167.856 SDS/PE',
+    portariaRep: 'Portaria Nº 007/2026, datada em 21/01/2026',
+    cpfRep: '084.839.824-63',
+    intro: 'a PREFEITURA MUNICIPAL DE CHÃ DE ALEGRIA, através da Secretaria Municipal de Educação',
+    preposicao: 'neste ato representada pela sua Secretária',
+  },
+  FMAS: {
+    nome: 'FUNDO MUNICIPAL DE ASSISTÊNCIA SOCIAL DE CHÃ DE ALEGRIA',
+    cnpj: '13.145.986/0001-30',
+    endereco: 'Rua Presidente João Pessoa, N° 011, Casa – Centro – Chã de Alegria-PE',
+    comarca: 'Glória do Goitá',
+    representante: 'Maria José de Massena',
+    qualificacaoRep: 'brasileira, Casada, Professora',
+    rgRep: '2.133.732 SSP/PE',
+    portariaRep: 'Portaria Nº 219/2025, datada em 12/02/2025',
+    cpfRep: '246.003.344-34',
+    intro: 'O FUNDO MUNICIPAL DE ASSISTÊNCIA SOCIAL DE CHÃ DE ALEGRIA',
+    preposicao: 'neste ato representado pela sua Gestora e Secretária de Assistência Social',
+  },
+};
+
+// =============================================
+//  ESTADO
+// =============================================
+let planilhaData = [];
+let empresas = {};
+let orgaoAtual = ORGAOS['PMCA'];
+let secretariasSelecionadas = [];
+
+// =============================================
+//  DRAG & DROP PLANILHA
+// =============================================
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); const f = e.dataTransfer.files[0]; if (f) processarArquivoXLSX(f); });
+
+function carregarPlanilha(input) { if (input.files[0]) processarArquivoXLSX(input.files[0]); }
+
+function processarArquivoXLSX(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      let headerRow = -1;
+      for (let i = 0; i < raw.length; i++) {
+        const row = raw[i].map(c => String(c).toLowerCase());
+        if (row.some(c => c.includes('razão') || c.includes('razao') || c.includes('cnpj'))) { headerRow = i; break; }
+      }
+      if (headerRow === -1) throw new Error('Cabeçalho não encontrado.');
+
+      const headers = raw[headerRow].map(h => String(h).trim().toLowerCase());
+      const rows = raw.slice(headerRow + 1).filter(r => r.some(c => c !== ''));
+
+      const col = name => headers.findIndex(h => h.includes(name));
+      const idxRazao = col('razão') !== -1 ? col('razão') : col('razao');
+      const idxCnpj = col('cnpj');
+      const idxLote = col('lote');
+      const idxDesc = col('desc');
+      const idxUnid = col('unidade');
+      const idxMarca = col('marca');
+      const idxQuant = col('quant');
+      const idxUnit = col('unit') !== -1 ? col('unit') : headers.findIndex(h => h.includes('vl') && h.includes('unit'));
+      const idxTotal = col('total') !== -1 ? col('total') : headers.findIndex(h => h.includes('vl') && h.includes('tot'));
+      const idxStatus = col('status');
+      const idxItem = headers.findIndex(h => h === 'item' || h.startsWith('item'));
+
+      planilhaData = [];
+      empresas = {};
+
+      rows.forEach(row => {
+        const status = idxStatus !== -1 ? String(row[idxStatus]).toUpperCase() : 'HOMOLOGADO';
+        if (!status.includes('HOMOLOG')) return;
+        const cnpjRaw = String(row[idxCnpj] || '').replace(/\D/g, '');
+        const cnpj = cnpjRaw.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+        const razaoSocial = String(row[idxRazao] || '').trim();
+        if (!cnpjRaw || !razaoSocial) return;
+
+        const parseNum = v => parseFloat(String(v || '0').replace(/\./g, '').replace(',', '.')) || 0;
+        const item = {
+          lote: String(row[idxLote] || '').trim(),
+          item: idxItem !== -1 ? String(row[idxItem] || '').trim() : '',
+          descricao: idxDesc !== -1 ? String(row[idxDesc] || '').trim() : '',
+          unidade: idxUnid !== -1 ? String(row[idxUnid] || '').trim() : '',
+          marca: idxMarca !== -1 ? String(row[idxMarca] || '').trim() : '',
+          quantidade: idxQuant !== -1 ? parseNum(row[idxQuant]) : 0,
+          vlUnit: idxUnit !== -1 ? parseNum(row[idxUnit]) : 0,
+          vlTotal: idxTotal !== -1 ? parseNum(row[idxTotal]) : 0,
+        };
+
+        if (!empresas[cnpjRaw]) {
+          empresas[cnpjRaw] = { razaoSocial, cnpj, cnpjRaw, itens: [], dadosCNPJ: null,
+            representante: '', cpfRep: '', rgRep: '', email: '', telefone: '', enderecoCNPJ: '' };
+        }
+        empresas[cnpjRaw].itens.push(item);
+        planilhaData.push({ ...item, cnpj, cnpjRaw, razaoSocial });
+      });
+
+      document.getElementById('planilhaStatus').innerHTML = `
+        <div class="alert alert-sucesso mt8">
+          ✅ <strong>${Object.keys(empresas).length} empresa(s)</strong> · <strong>${planilhaData.length} item(ns)</strong>
+        </div>`;
+
+      atualizarPreviewNumeracao();
+      renderizarEmpresas();
+      document.getElementById('cardEmpresas').style.display = '';
+      document.getElementById('cardResumo').style.display = '';
+      document.getElementById('cardAcoes').style.display = '';
+      renderizarResumo();
+      Object.keys(empresas).forEach(c => consultarCNPJ(c));
+
+    } catch (err) {
+      document.getElementById('planilhaStatus').innerHTML = `<div class="alert alert-erro mt8">❌ ${err.message}</div>`;
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+// =============================================
+//  CONSULTA CNPJ
+// =============================================
+async function consultarCNPJ(cnpjRaw) {
+  try {
+    const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjRaw}`);
+    if (!resp.ok) throw new Error('não encontrado');
+    const data = await resp.json();
+    empresas[cnpjRaw].dadosCNPJ = data;
+    const e = data;
+    empresas[cnpjRaw].email = data.email || '';
+    empresas[cnpjRaw].telefone = data.ddd_telefone_1 ? `(${data.ddd_telefone_1}) ${data.telefone_1||''}` : '';
+    empresas[cnpjRaw].enderecoCNPJ = `${e.logradouro||''}, ${e.numero||'S/N'}${e.complemento?', '+e.complemento:''}, ${e.bairro||''} - ${e.municipio||''}/${e.uf||''}, CEP: ${(e.cep||'').replace(/(\d{5})(\d{3})/,'$1-$2')}`;
+    atualizarCardEmpresa(cnpjRaw);
+  } catch (_) {
+    atualizarCardEmpresa(cnpjRaw);
+  }
+}
+
+// =============================================
+//  EMPRESAS UI
+// =============================================
+function renderizarEmpresas() {
+  const container = document.getElementById('empresasContainer');
+  container.innerHTML = '';
+  const seletor = document.getElementById('seletorEmpresaPreview');
+  seletor.innerHTML = '';
+  Object.keys(empresas).forEach(cnpjRaw => {
+    const emp = empresas[cnpjRaw];
+    const total = emp.itens.reduce((s,i) => s + i.vlTotal, 0);
+    const div = document.createElement('div');
+    div.className = 'empresa-card';
+    div.id = `card_${cnpjRaw}`;
+    div.innerHTML = `
+      <div class="empresa-card-header" onclick="toggleEmpresaCard('${cnpjRaw}')">
+        <div><div class="nome">${emp.razaoSocial}</div><div class="cnpj">${emp.cnpj}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="empresa-lotes-count">${emp.itens.length} itens</span>
+          <span style="font-size:.82rem;font-family:'IBM Plex Mono'">${formatBRL(total)}</span>
+          <span id="toggle_${cnpjRaw}">▼</span>
+        </div>
+      </div>
+      <div class="empresa-card-body" id="body_${cnpjRaw}">
+        <div id="cnpjinfo_${cnpjRaw}">
+          <div class="loading-cnpj"><div class="spinner"></div> Consultando CNPJ na Receita Federal...</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div class="field mb0"><label>Representante Legal</label>
+            <input type="text" id="rep_${cnpjRaw}" placeholder="Nome completo" value="${emp.representante}"
+              oninput="empresas['${cnpjRaw}'].representante=this.value"></div>
+          <div class="field mb0"><label>CPF do Representante</label>
+            <input type="text" id="cpf_${cnpjRaw}" placeholder="000.000.000-00" value="${emp.cpfRep}"
+              oninput="empresas['${cnpjRaw}'].cpfRep=this.value"></div>
+          <div class="field mb0"><label>RG do Representante</label>
+            <input type="text" id="rg_${cnpjRaw}" placeholder="0.000.000 SSP/PE" value="${emp.rgRep}"
+              oninput="empresas['${cnpjRaw}'].rgRep=this.value"></div>
+          <div class="field mb0"><label>Cargo / Função</label>
+            <input type="text" id="cargo_${cnpjRaw}" placeholder="sócio-administrador, diretor..." value="${emp.cargo||''}"
+              oninput="empresas['${cnpjRaw}'].cargo=this.value"></div>
+          <div class="field mb0" style="grid-column:1/-1"><label>Endereço (para a Ata)</label>
+            <input type="text" id="end_${cnpjRaw}" placeholder="Rua X, Nº Y, Bairro - Cidade/UF, CEP: 00.000-000"
+              value="${emp.enderecoCNPJ||''}" oninput="empresas['${cnpjRaw}'].enderecoCNPJ=this.value"></div>
+          <div class="field mb0"><label>Telefone</label>
+            <input type="text" id="tel_${cnpjRaw}" placeholder="(81) 90000-0000" value="${emp.telefone||''}"
+              oninput="empresas['${cnpjRaw}'].telefone=this.value"></div>
+          <div class="field mb0"><label>E-mail</label>
+            <input type="text" id="email_${cnpjRaw}" placeholder="empresa@email.com" value="${emp.email||''}"
+              oninput="empresas['${cnpjRaw}'].email=this.value"></div>
+        </div>
+      </div>`;
+    container.appendChild(div);
+    const opt = document.createElement('option');
+    opt.value = cnpjRaw;
+    opt.textContent = emp.razaoSocial.substring(0, 45);
+    seletor.appendChild(opt);
+  });
+  atualizarPreviewNumeracao();
+}
+
+function atualizarCardEmpresa(cnpjRaw) {
+  const emp = empresas[cnpjRaw];
+  const el = document.getElementById(`cnpjinfo_${cnpjRaw}`);
+  if (!el) return;
+  if (emp.dadosCNPJ) {
+    const d = emp.dadosCNPJ;
+    el.innerHTML = `<div class="cnpj-box">
+      <div class="empresa-nome">${d.razao_social||emp.razaoSocial}</div>
+      <div class="info-grid">
+        <div class="info-item"><strong>Porte:</strong> ${d.porte||''}</div>
+        <div class="info-item"><strong>Natureza:</strong> ${d.natureza_juridica||''}</div>
+        <div class="info-item"><strong>Situação:</strong> ${d.situacao_cadastral||''}</div>
+        <div class="info-item"><strong>Abertura:</strong> ${d.data_inicio_atividade||''}</div>
+      </div></div>`;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && !el.value) el.value = v; };
+    setVal(`end_${cnpjRaw}`, emp.enderecoCNPJ||'');
+    setVal(`email_${cnpjRaw}`, emp.email||'');
+    setVal(`tel_${cnpjRaw}`, emp.telefone||'');
+  } else {
+    el.innerHTML = `<div class="alert alert-aviso">⚠️ Dados do CNPJ não disponíveis via API. Preencha manualmente.</div>`;
+  }
+}
+
+function toggleEmpresaCard(c) {
+  const b = document.getElementById(`body_${c}`), t = document.getElementById(`toggle_${c}`);
+  const hidden = b.style.display === 'none';
+  b.style.display = hidden ? '' : 'none';
+  t.textContent = hidden ? '▼' : '▶';
+}
+
+// =============================================
+//  SECRETARIAS (multi-select)
+// =============================================
+function toggleSecretaria(pill) {
+  const val = pill.dataset.val;
+  if (pill.classList.contains('selected')) {
+    pill.classList.remove('selected');
+    secretariasSelecionadas = secretariasSelecionadas.filter(s => s !== val);
+  } else {
+    pill.classList.add('selected');
+    if (!secretariasSelecionadas.includes(val)) secretariasSelecionadas.push(val);
+  }
+  renderizarSecretariasSelecionadas();
+}
+
+function adicionarSecretariaCustom() {
+  const input = document.getElementById('secretariaCustom');
+  const val = input.value.trim();
+  if (!val || secretariasSelecionadas.includes(val)) { input.value = ''; return; }
+  secretariasSelecionadas.push(val);
+  input.value = '';
+  renderizarSecretariasSelecionadas();
+}
+
+document.getElementById('secretariaCustom').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); adicionarSecretariaCustom(); }
+});
+
+function removerSecretaria(val) {
+  secretariasSelecionadas = secretariasSelecionadas.filter(s => s !== val);
+  document.querySelectorAll('.orgao-pill').forEach(p => {
+    if (p.dataset.val === val) p.classList.remove('selected');
+  });
+  renderizarSecretariasSelecionadas();
+}
+
+function renderizarSecretariasSelecionadas() {
+  const div = document.getElementById('secretariasSelecionadas');
+  div.innerHTML = secretariasSelecionadas.map(s =>
+    `<span class="sec-tag">${s}<span class="rem" onclick="removerSecretaria('${s.replace(/'/g,"\\'")}')">✕</span></span>`
+  ).join('');
+}
+
+function getSecretariasTexto() {
+  if (secretariasSelecionadas.length === 0) return 'Secretaria Municipal';
+  if (secretariasSelecionadas.length === 1) return secretariasSelecionadas[0];
+  const last = secretariasSelecionadas[secretariasSelecionadas.length - 1];
+  const rest = secretariasSelecionadas.slice(0, -1);
+  return rest.join(', ') + ' e ' + last;
+}
+
+// =============================================
+//  ÓRGÃO
+// =============================================
+function atualizarOrgao() {
+  orgaoAtual = ORGAOS[document.getElementById('orgaoGerenciador').value];
+  sugerirProximoNumero();
+}
+
+// =============================================
+//  NUMERAÇÃO
+// =============================================
+function atualizarPreviewNumeracao() {
+  const n = parseInt(document.getElementById('numAtaInicial').value) || 0;
+  const orgaoSigla = document.getElementById('orgaoGerenciador').value;
+  if (!n || !Object.keys(empresas).length) { document.getElementById('previewNumeracao').innerHTML = ''; return; }
+  let html = '<div style="margin-top:10px">';
+  Object.keys(empresas).forEach((c, i) => {
+    const emp = empresas[c];
+    const num = String(n + i).padStart(3, '0');
+    html += `<div class="flex-between" style="padding:4px 0;border-bottom:1px solid var(--cinza-borda);font-size:.78rem">
+      <span style="font-family:'IBM Plex Mono';font-weight:600;color:var(--azul)">${orgaoSigla} Nº ${num}/2026</span>
+      <span style="color:var(--texto-suave);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${emp.razaoSocial.split(' ')[0]}</span>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('previewNumeracao').innerHTML = html;
+}
+document.getElementById('numAtaInicial').addEventListener('input', atualizarPreviewNumeracao);
+
+// =============================================
+//  FORMATAÇÃO
+// =============================================
+function formatBRL(v) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+}
+
+function numeroPorExtenso(n) {
+  if (n === 0) return 'zero';
+  const un = ['','um','dois','três','quatro','cinco','seis','sete','oito','nove',
+    'dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const dz = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const ct = ['','cem','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  let r = '';
+  if (n >= 1000000) { const m = Math.floor(n/1000000); r += numeroPorExtenso(m)+(m===1?' milhão':' milhões'); n%=1000000; if(n>0)r+=' e '; }
+  if (n >= 1000) { const m = Math.floor(n/1000); r += (m===1?'mil':numeroPorExtenso(m)+' mil'); n%=1000; if(n>0)r+=' e '; }
+  if (n >= 100) { const c = Math.floor(n/100); r += (n%100===0?(c===1?'cem':ct[c]):ct[c].replace('cem','cento')); n%=100; if(n>0)r+=' e '; }
+  if (n >= 20) { r += dz[Math.floor(n/10)]; n%=10; if(n>0)r+=' e '+un[n]; }
+  else if (n > 0) r += un[n];
+  return r;
+}
+
+function valorExtenso(v) {
+  const int = Math.floor(v), cent = Math.round((v-int)*100);
+  let t = numeroPorExtenso(int) + (int===1?' real':' reais');
+  if (cent > 0) t += ' e ' + numeroPorExtenso(cent) + (cent===1?' centavo':' centavos');
+  return t;
+}
+
+// DATA POR EXTENSO: "Aos 30 (trinta) dias do mês de abril de 2026"
+function dataExtenso(dataStr) {
+  if (!dataStr) return '[DATA]';
+  const d = new Date(dataStr + 'T12:00:00');
+  const meses = ['janeiro','fevereiro','março','abril','maio','junho',
+    'julho','agosto','setembro','outubro','novembro','dezembro'];
+  const dia = d.getDate();
+  const diaExtenso = numeroPorExtenso(dia);
+  return `${dia} (${diaExtenso}) dias do mês de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function dataFormatada(dataStr) {
+  if (!dataStr) return '[DD/MM/AAAA]';
+  const [y,m,da] = dataStr.split('-');
+  return `${da}/${m}/${y}`;
+}
+
+// =============================================
+//  BUILD DATA
+// =============================================
+function buildAtaData(cnpjRaw, numAta) {
+  const emp = empresas[cnpjRaw];
+  const orgaoSigla = document.getElementById('orgaoGerenciador').value;
+  const orgao = orgaoAtual;
+  const numProcesso = document.getElementById('numProcesso').value || '___/2026';
+  const numPregao = document.getElementById('numPregao').value || '___/2026';
+  const dataHom = document.getElementById('dataHomologacao').value;
+  const dataAss = document.getElementById('dataAssinatura').value;
+  const objeto = document.getElementById('objetoLicitacao').value || 'Registro de preço consignado em ata pelo prazo de 12 meses';
+  const secretaria = getSecretariasTexto();
+
+  const numAtaFormatado = String(numAta).padStart(3, '0');
+  const totalEmp = emp.itens.reduce((s,i) => s + i.vlTotal, 0);
+  const totalExtenso = valorExtenso(totalEmp);
+
+  const getField = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const endEmp = getField(`end_${cnpjRaw}`) || emp.enderecoCNPJ || 'endereço não informado';
+  const telEmp = getField(`tel_${cnpjRaw}`) || emp.telefone || '';
+  const emailEmp = getField(`email_${cnpjRaw}`) || emp.email || '';
+  const repEmp = getField(`rep_${cnpjRaw}`) || emp.representante || '____________________';
+  const cpfRepEmp = getField(`cpf_${cnpjRaw}`) || emp.cpfRep || '';
+  const rgRepEmp = getField(`rg_${cnpjRaw}`) || emp.rgRep || '';
+  const cargoEmp = getField(`cargo_${cnpjRaw}`) || emp.cargo || 'sócio-administrador';
+
+  return { orgaoSigla, orgao, numProcesso, numPregao, numAtaFormatado,
+    dataHom, dataAss, objeto, secretaria,
+    emp, endEmp, telEmp, emailEmp, repEmp, cpfRepEmp, rgRepEmp, cargoEmp,
+    totalEmp, totalExtenso };
+}
+
+// =============================================
+//  PREVIEW MODAL
+// =============================================
+function abrirPreviewModal() {
+  if (Object.keys(empresas).length === 0) { mostrarAlerta('aviso','⚠️ Carregue a planilha primeiro.'); return; }
+  document.getElementById('previewModal').classList.add('aberto');
+  document.body.style.overflow = 'hidden';
+  renderizarPreview();
+}
+function fecharPreviewModal() {
+  document.getElementById('previewModal').classList.remove('aberto');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharPreviewModal(); });
+document.getElementById('previewModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('previewModal')) fecharPreviewModal();
+});
+
+function renderizarPreview() {
+  const seletor = document.getElementById('seletorEmpresaPreview');
+  const cnpjRaw = seletor.value;
+  if (!cnpjRaw || !empresas[cnpjRaw]) return;
+  const numInicial = parseInt(document.getElementById('numAtaInicial').value) || 1;
+  const idx = Object.keys(empresas).indexOf(cnpjRaw);
+  const d = buildAtaData(cnpjRaw, numInicial + idx);
+
+  document.getElementById('previewEmpresaNome').textContent = d.emp.razaoSocial.substring(0, 50);
+
+  let tabelaItens = `<table><thead><tr>
+    <th>Lote</th><th>Item</th><th>Descrição</th><th>Und.</th><th>Marca</th><th>Quant.</th><th>Vl. Unit.</th><th>Vl. Total</th>
+  </tr></thead><tbody>`;
+  d.emp.itens.forEach(item => {
+    tabelaItens += `<tr>
+      <td style="text-align:center">${item.lote}</td>
+      <td style="text-align:center">${item.item}</td>
+      <td>${item.descricao.substring(0,100)}${item.descricao.length>100?'...':''}</td>
+      <td style="text-align:center">${item.unidade}</td>
+      <td>${item.marca}</td>
+      <td style="text-align:right">${item.quantidade.toLocaleString('pt-BR')}</td>
+      <td style="text-align:right">${formatBRL(item.vlUnit)}</td>
+      <td style="text-align:right">${formatBRL(item.vlTotal)}</td>
+    </tr>`;
+  });
+  tabelaItens += `<tr class="total-row">
+    <td colspan="7" style="text-align:right;font-weight:bold">VALOR TOTAL</td>
+    <td style="text-align:right;font-weight:bold">${formatBRL(d.totalEmp)}</td>
+  </tr></tbody></table>`;
+
+  const infoEmp = `Empresa: ${d.emp.razaoSocial}, CNPJ Nº ${d.emp.cnpj}, com sede à ${d.endEmp}${d.telEmp?', Telefone '+d.telEmp:''}${d.emailEmp?', E-mail: '+d.emailEmp:''}, neste ato representada pelo(a) Sr(a). ${d.repEmp}${d.cpfRepEmp?', CPF: '+d.cpfRepEmp:''}${d.rgRepEmp?', RG: '+d.rgRepEmp:''}, ${d.cargoEmp}, conforme ato constitutivo da empresa ou procuração apresentada nos autos.`;
+
+  document.getElementById('ataPreviewContent').innerHTML = `
+    <div class="cabecalho">
+      <h2>PROCESSO LICITATÓRIO ${d.orgaoSigla} N° ${d.numProcesso}</h2>
+      <h2>PREGÃO ELETRÔNICO ${d.orgaoSigla} Nº ${d.numPregao}</h2>
+      <h2>ATA DE REGISTRO DE PREÇOS ${d.orgaoSigla} Nº ${d.numAtaFormatado}/2026</h2>
+    </div>
+    <div class="corpo">
+      Aos <strong>${dataExtenso(d.dataAss)}</strong>, de um lado ${d.orgao.intro}, com sede à ${d.orgao.endereco},
+      inscrito no C.N.P.J./MF sob o nº ${d.orgao.cnpj}, pessoa jurídica de direito público interno,
+      com sede e Foro da Comarca de ${d.orgao.comarca}/PE, ${d.orgao.preposicao}
+      <strong>${d.orgao.representante}</strong>, ${d.orgao.qualificacaoRep},
+      nomeada por meio da ${d.orgao.portariaRep},${d.orgao.rgRep?' portadora da Carteira de Identidade nº '+d.orgao.rgRep+',':''}
+      inscrita no CPF/MF nº ${d.orgao.cpfRep}, que no uso de suas atribuições legais,
+      neste ato denominados simplesmente <strong>ÓRGÃO GERENCIADOR DO REGISTRO DE PREÇOS</strong>,
+      realizado por meio do PREGÃO ELETRÔNICO ${d.orgaoSigla} Nº ${d.numPregao}
+      e de outro lado, a(s) Empresa(s) adjudicatária(s) nos Lotes abaixo,
+      <strong>Homologada em ${dataFormatada(d.dataHom)}</strong>,
+      doravante denominada FORNECEDOR, tem entre si, justo e avençado a presente Ata que, quando publicada,
+      terá efeito de compromisso de fornecimento, nos termos do Decreto nº 11.462/2023 de 31/03/2023,
+      que regulamenta os Arts. 82 a 86 da Lei nº 14.133/2021, observadas as condições estabelecidas
+      no ato convocatório e consoante as Cláusulas que se seguem:
+    </div>
+    <div class="clausula-titulo">CLÁUSULA PRIMEIRA — DO OBJETO</div>
+    <div class="clausula-item"><strong>${d.objeto}</strong>.</div>
+    <div class="clausula-item">Conforme especificações do Processo Originário, a entrega será realizada continuamente.</div>
+    <div class="clausula-item">A existência de preços registrados não obriga os órgãos participantes a firmar contratações com a DETENTORA DA ATA ou a contratar a totalidade dos serviços registrados, sendo-lhes facultada a realização de licitação específica para a contratação pretendida, assegurada à DETENTORA DA ATA a preferência em igualdades de condições.</div>
+    <div class="clausula-titulo">CLÁUSULA SEGUNDA — DA(S) DETENTORA(S) DA ATA</div>
+    <div class="clausula-item">${infoEmp}</div>
+    <div class="clausula-titulo">CLÁUSULA TERCEIRA — DOS PARTICIPANTES E DAS QUANTIDADES REGISTRADAS</div>
+    <div class="clausula-item"><strong>3.1.</strong> Figura como PARTICIPANTE da presente Ata de Registro de Preços a <strong>${d.secretaria}</strong>, com os quantitativos estimados abaixo definidos:</div>
+    ${tabelaItens}
+    <div class="clausula-item"><strong>3.2.</strong> É vedado efetuar acréscimos nos quantitativos ou no valor máximo da despesa estabelecidos nesta Ata.</div>
+    <div class="clausula-titulo">CLÁUSULA QUARTA — DO PREÇO</div>
+    <div class="clausula-item"><strong>4.1.</strong> A <strong>DETENTORA DA ATA</strong> se compromete a executar o(s) serviço(s) registrados, de acordo com os seguintes preços: <strong>${formatBRL(d.totalEmp)} (${d.totalExtenso})</strong>.</div>
+    <div class="clausula-item"><strong>4.2.</strong> Os preços registrados abrangerão os custos diretos e indiretos decorrentes da prestação dos serviços, incluindo tributos, encargos trabalhistas e comerciais, seguros, despesas de administração, lucro, custos com transporte, frete e demais despesas correlatas.</div>
+    <p style="text-align:center;margin-top:24px;font-style:italic;color:#666">[...cláusulas 5 a 16 incluídas no documento Word gerado...]</p>`;
+}
+
+// =============================================
+//  MAPA DE ATAS — localStorage
+// =============================================
+const MAPA_KEY = 'ataSRP_mapa';
+
+function carregarMapa() {
+  try { return JSON.parse(localStorage.getItem(MAPA_KEY) || '{}'); } catch { return {}; }
+}
+
+function salvarMapa(mapa) {
+  localStorage.setItem(MAPA_KEY, JSON.stringify(mapa));
+}
+
+function registrarAtasGeradas(orgaoSigla, numInicial, cnpjsList) {
+  const mapa = carregarMapa();
+  if (!mapa[orgaoSigla]) mapa[orgaoSigla] = { lastNum: 0, atas: [] };
+  cnpjsList.forEach((cnpj, i) => {
+    const numAta = numInicial + i;
+    const emp = empresas[cnpj];
+    mapa[orgaoSigla].atas.push({
+      num: numAta,
+      numFmt: String(numAta).padStart(3, '0'),
+      empresa: emp.razaoSocial,
+      data: new Date().toISOString().split('T')[0],
+      pregao: document.getElementById('numPregao').value || ''
+    });
+    if (numAta > mapa[orgaoSigla].lastNum) mapa[orgaoSigla].lastNum = numAta;
+  });
+  salvarMapa(mapa);
+  atualizarMapaUI();
+}
+
+function sugerirProximoNumero() {
+  const orgaoSigla = document.getElementById('orgaoGerenciador').value;
+  const mapa = carregarMapa();
+  const dica = document.getElementById('dicaNumeracao');
+  if (mapa[orgaoSigla] && mapa[orgaoSigla].lastNum > 0) {
+    const prox = mapa[orgaoSigla].lastNum + 1;
+    document.getElementById('numAtaInicial').value = prox;
+    if (dica) dica.innerHTML = `Última ata <strong>${orgaoSigla} Nº ${String(mapa[orgaoSigla].lastNum).padStart(3,'0')}</strong>. Próxima sugerida: <strong>${String(prox).padStart(3,'0')}</strong>`;
+    atualizarPreviewNumeracao();
+  } else {
+    if (dica) dica.textContent = 'Sequência automática, uma ata por empresa';
+  }
+}
+
+function atualizarMapaUI() {
+  const container = document.getElementById('mapaAtasContent');
+  if (!container) return;
+  const mapa = carregarMapa();
+  const orgaos = Object.keys(mapa).filter(k => mapa[k].atas && mapa[k].atas.length > 0);
+
+  if (orgaos.length === 0) {
+    container.innerHTML = '<div class="mapa-vazio">Nenhuma ata gerada ainda</div>';
+    return;
+  }
+
+  let html = '';
+  orgaos.forEach(sigla => {
+    const d = mapa[sigla];
+    const recentes = [...d.atas].reverse().slice(0, 8);
+    html += `<div class="mapa-orgao">
+      <div class="mapa-orgao-header">
+        <span>${sigla} — ${d.atas.length} ata(s)</span>
+        <span class="prox-badge">Próxima: ${String(d.lastNum + 1).padStart(3,'0')}</span>
+      </div>
+      <div class="mapa-orgao-body">`;
+    recentes.forEach(a => {
+      html += `<div class="mapa-row">
+        <span class="mapa-num">${sigla} Nº ${a.numFmt}/2026</span>
+        <span class="mapa-emp" title="${a.empresa}">${a.empresa.split(' ').slice(0,2).join(' ')}</span>
+        <span style="font-size:.68rem;color:var(--texto-suave)">${a.data}</span>
+      </div>`;
+    });
+    if (d.atas.length > 8) html += `<div style="text-align:center;font-size:.7rem;color:var(--texto-suave);padding:4px">…mais ${d.atas.length - 8}</div>`;
+    html += '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+function limparMapa() {
+  if (!confirm('Limpar todo o histórico de numeração? Esta ação não pode ser desfeita.')) return;
+  localStorage.removeItem(MAPA_KEY);
+  atualizarMapaUI();
+  const dica = document.getElementById('dicaNumeracao');
+  if (dica) dica.textContent = 'Sequência automática, uma ata por empresa';
+  mostrarAlerta('info', '🗑️ Histórico de numeração limpo.');
+}
+
+// =============================================
+//  GERAR DOCX
+// =============================================
+async function gerarTodasAtas() {
+  if (typeof docx === 'undefined') {
+    mostrarAlerta('erro', '❌ Biblioteca DOCX não carregada. Verifique sua conexão e recarregue a página.');
+    return;
+  }
+  const numInicial = parseInt(document.getElementById('numAtaInicial').value);
+  if (!numInicial) { mostrarAlerta('erro','❌ Informe o número inicial da ata.'); return; }
+  if (Object.keys(empresas).length === 0) { mostrarAlerta('erro','❌ Carregue a planilha primeiro.'); return; }
+
+  const statusEl = document.getElementById('statusGeracao');
+  statusEl.innerHTML = '<div class="loading-cnpj"><div class="spinner"></div> Gerando documentos Word...</div>';
+
+  // Aguardar um tick para o spinner aparecer
+  await new Promise(r => setTimeout(r, 50));
+
+  try {
+    const {
+      Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+      AlignmentType, WidthType, BorderStyle, ShadingType, VerticalAlign
+    } = docx;
+
+    const noBorderStyle = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const noBorders = { top: noBorderStyle, bottom: noBorderStyle, left: noBorderStyle, right: noBorderStyle };
+    const tblBorderCell = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+    const tblBorders = { top: tblBorderCell, bottom: tblBorderCell, left: tblBorderCell, right: tblBorderCell };
+
+    // Idêntico ao modelo: left=1418(2.5cm) right=1416(2.5cm) top=1702(3cm) bottom=1701(3cm)
+    const CONTENT_W = 9072; // 11906 - 1418 - 1416
+
+    const orgaoSigla = document.getElementById('orgaoGerenciador').value;
+    const cnpjsGerados = Object.keys(empresas);
+    let generated = 0;
+
+    for (const [idx, cnpjRaw] of cnpjsGerados.entries()) {
+      const numAta = numInicial + idx;
+      const d = buildAtaData(cnpjRaw, numAta);
+
+      const children = [];
+
+      // Tamanho padrão igual ao modelo: 20 half-points = 10pt
+      const SZ = 20;
+      const tr = (text, bold = false, size = SZ) => new TextRun({ text, bold, size, font: 'Arial' });
+
+      const parCenter = (text, bold = false, size = SZ) => new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 240 },
+        children: [new TextRun({ text, bold, size, font: 'Arial' })]
+      });
+
+      // Parágrafo justificado sem recuo (idêntico ao modelo)
+      const clausulaItem = (texto, bold = false) => new Paragraph({
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { before: 0, after: 240 },
+        children: [new TextRun({ text: texto, size: SZ, font: 'Arial', bold })]
+      });
+
+      const clausulaItemRuns = (runs) => new Paragraph({
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { before: 0, after: 240 },
+        children: runs
+      });
+
+      // Título de cláusula: negrito, sem sublinhado, sem prefixo "CLÁUSULA X —"
+      const clausulaTit = (texto) => new Paragraph({
+        spacing: { before: 240, after: 240 },
+        children: [new TextRun({ text: texto, bold: true, size: SZ, font: 'Arial' })]
+      });
+
+      // CABEÇALHO (idêntico ao modelo)
+      children.push(parCenter(`PROCESSO LICITATÓRIO ${d.orgaoSigla} Nº ${d.numProcesso}`, true));
+      children.push(parCenter(`PREGÃO ELETRÔNICO ${d.orgaoSigla} Nº ${d.numPregao}`, true));
+      children.push(new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 240 },
+        children: [new TextRun({ text: `ATA DE REGISTRO DE PREÇOS ${d.orgaoSigla} Nº ${d.numAtaFormatado}/2026`, bold: true, size: SZ, font: 'Arial' })]
+      }));
+
+      // ABERTURA
+      const aberturaRuns = [
+        tr('Aos '), tr(dataExtenso(d.dataAss), true),
+        tr(`, de um lado ${d.orgao.intro}, com sede à ${d.orgao.endereco}, inscrito no C.N.P.J./MF sob o nº ${d.orgao.cnpj}, pessoa jurídica de direito público interno, com sede e Foro da Comarca de ${d.orgao.comarca}/PE, ${d.orgao.preposicao} `),
+        tr(d.orgao.representante, true),
+        tr(`, ${d.orgao.qualificacaoRep}, nomeada por meio da ${d.orgao.portariaRep},${d.orgao.rgRep?' portadora da Carteira de Identidade nº '+d.orgao.rgRep+','  :''} inscrita no CPF/MF nº ${d.orgao.cpfRep}, que no uso de suas atribuições legais, neste ato denominados simplesmente `),
+        tr('ÓRGÃO GERENCIADOR DO REGISTRO DE PREÇOS', true),
+        tr(`, realizado por meio do PREGÃO ELETRÔNICO ${d.orgaoSigla} Nº ${d.numPregao} e de outro lado, a(s) Empresa(s) adjudicatária(s) nos Lotes abaixo, `),
+        tr(`Homologada em ${dataFormatada(d.dataHom)}`, true),
+        tr(`, doravante denominada FORNECEDOR, tem entre si, justo e avençado a presente Ata que, quando publicada, terá efeito de compromisso de fornecimento, nos termos do Decreto nº 11.462/2023 de 31/03/2023, que regulamenta os Arts. 82 a 86 da Lei nº 14.133/2021, observadas as condições estabelecidas no ato convocatório e consoante as Cláusulas que se seguem:`),
+      ];
+      children.push(new Paragraph({
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { before: 240, after: 240 },
+        children: aberturaRuns
+      }));
+
+      // ── CLÁUSULA 1 ──
+      children.push(clausulaTit('DO OBJETO'));
+      children.push(clausulaItemRuns([tr(d.objeto, true), tr('.')]));
+      children.push(clausulaItem('Conforme especificações do Processo Originário, a entrega será realizada continuamente.'));
+      children.push(clausulaItem('A existência de preços registrados não obriga os órgãos participantes a firmar contratações com a DETENTORA DA ATA ou a contratar a totalidade dos serviços registrados, sendo-lhes facultada a realização de licitação específica para a contratação pretendida, assegurada à DETENTORA DA ATA a preferência em igualdades de condições.'));
+
+      // ── CLÁUSULA 2 ──
+      children.push(clausulaTit('DA(S) DETENTORA(S) DA ATA'));
+      const infoEmpRuns = [
+        tr('Empresa ', true), tr(d.emp.razaoSocial, true),
+        tr(`, CNPJ Nº ${d.emp.cnpj}, com sede à ${d.endEmp}${d.telEmp?', Telefone '+d.telEmp:''}${d.emailEmp?', E-mail: '+d.emailEmp:''}, neste ato representada pelo(a) Sr(a). `),
+        tr(d.repEmp, true),
+        tr(`${d.cargoEmp?', '+d.cargoEmp:''}${d.cpfRepEmp?', CPF: '+d.cpfRepEmp:''}${d.rgRepEmp?', RG: '+d.rgRepEmp:''}, conforme ato constitutivo da empresa ou procuração apresentada nos autos.`),
+      ];
+      children.push(clausulaItemRuns(infoEmpRuns));
+
+      // ── CLÁUSULA 3 ──
+      children.push(clausulaTit('DOS PARTICIPANTES E DAS QUANTIDADES REGISTRADAS'));
+      const numSec = secretariasSelecionadas.length;
+      children.push(clausulaItemRuns([
+        tr('3.1. ', true),
+        tr(`Figura como ${numSec <= 1 ? 'único ' : ''}PARTICIPANTE${numSec > 1 ? 'S' : ''} da presente Ata de Registro de Preços `),
+        tr(d.secretaria, true),
+        tr(', com os quantitativos estimados abaixo definidos.')
+      ]));
+      children.push(clausulaItemRuns([tr('3.2. ', true), tr('É vedado efetuar acréscimos nos quantitativos ou no valor máximo da despesa estabelecidos nesta Ata.')]));
+
+      // ── CLÁUSULA 4 — tabela de itens em 4.2 ──
+      children.push(clausulaTit('DO PREÇO'));
+      children.push(clausulaItemRuns([
+        tr('4.1. ', true), tr('Valor Total Registrado: '),
+        tr(`${formatBRL(d.totalEmp)} (${d.totalExtenso})`, true), tr('.')
+      ]));
+      children.push(clausulaItemRuns([tr('4.2. ', true), tr('A '), tr('DETENTORA DA ATA', true), tr(' se compromete a executar o(s) serviço(s) registrados, de acordo com os seguintes preços:')]));
+
+      // TABELA — 7 colunas conforme modelo (sem coluna "Item")
+      const colW = [562, 3969, 709, 1134, 709, 850, 1134];
+      const tableTotal = colW.reduce((a,b)=>a+b,0);
+      const formatNum = v => (v||0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+      const headerCells = ['Lote','Descrição','Und.','Marca','Qtd.','Vl. Unit.','Vl. Total'].map((h,i) =>
+        new TableCell({
+          borders: tblBorders, width: { size: colW[i], type: WidthType.DXA },
+          margins: { top: 40, bottom: 40, left: 50, right: 50 },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: h, bold: true, size: 18, font: 'Arial' })] })]
+        })
+      );
+
+      const tableRows = [new TableRow({ children: headerCells })];
+
+      d.emp.itens.forEach((item) => {
+        const cells = [
+          { t: String(item.lote || ''), a: AlignmentType.CENTER },
+          { t: item.descricao || '', a: AlignmentType.LEFT },
+          { t: item.unidade || '', a: AlignmentType.CENTER },
+          { t: item.marca || '', a: AlignmentType.CENTER },
+          { t: (item.quantidade || 0).toLocaleString('pt-BR'), a: AlignmentType.CENTER },
+          { t: formatNum(item.vlUnit), a: AlignmentType.RIGHT },
+          { t: formatNum(item.vlTotal), a: AlignmentType.RIGHT },
+        ].map((c, ci) => new TableCell({
+          borders: tblBorders, width: { size: colW[ci], type: WidthType.DXA },
+          margins: { top: 40, bottom: 40, left: 50, right: 50 },
+          children: [new Paragraph({ alignment: c.a,
+            children: [new TextRun({ text: c.t, size: 17, font: 'Arial' })] })]
+        }));
+        tableRows.push(new TableRow({ children: cells }));
+      });
+
+      // Linha de total (span 6 colunas + valor)
+      tableRows.push(new TableRow({ children: [
+        new TableCell({
+          borders: tblBorders, columnSpan: 6,
+          width: { size: colW.slice(0,6).reduce((a,b)=>a+b,0), type: WidthType.DXA },
+          margins: { top: 40, bottom: 40, left: 50, right: 50 },
+          children: [new Paragraph({ alignment: AlignmentType.RIGHT,
+            children: [new TextRun({ text: 'VALOR TOTAL', bold: true, size: 18, font: 'Arial' })] })]
+        }),
+        new TableCell({
+          borders: tblBorders, width: { size: colW[6], type: WidthType.DXA },
+          margins: { top: 40, bottom: 40, left: 50, right: 50 },
+          children: [new Paragraph({ alignment: AlignmentType.RIGHT,
+            children: [new TextRun({ text: formatNum(d.totalEmp), bold: true, size: 18, font: 'Arial' })] })]
+        }),
+      ]}));
+
+      children.push(new Table({ width: { size: tableTotal, type: WidthType.DXA }, columnWidths: colW, rows: tableRows }));
+      children.push(new Paragraph({ spacing: { after: 120 } }));
+      children.push(clausulaItemRuns([tr('4.3. ', true), tr('Os preços registrados abrangerão os custos diretos e indiretos decorrentes da prestação dos serviços, incluindo tributos, encargos trabalhistas e comerciais, seguros, despesas de administração, lucro, custos com transporte, frete e demais despesas correlatas.')]));
+
+      // ── CLÁUSULA 5 ──
+      children.push(clausulaTit('DO PRAZO DE VIGÊNCIA E DA PRORROGAÇÃO'));
+      children.push(clausulaItemRuns([tr('5.1. ', true), tr('O prazo de vigência da Ata será de 01 (um) ano, contado da data de sua assinatura, podendo ser prorrogado, por igual período, desde que seja comprovada a vantajosidade dos preços registrados.')]));
+      children.push(clausulaItemRuns([tr('5.2. ', true), tr('A prorrogação fica condicionada à comprovação da vantajosidade dos preços registrados, mediante pesquisa de preço a ser realizada com a utilização dos parâmetros estabelecidos no art. 23 da Lei Federal nº 14.133/21.')]));
+      children.push(clausulaItemRuns([tr('5.3. ', true), tr('As quantidades registradas poderão ser renovadas, desde que haja previsão na fase de planejamento da contratação e no ato convocatório.')]));
+
+      // ── CLÁUSULA 6 ──
+      children.push(clausulaTit('DO REAJUSTE'));
+      children.push(clausulaItemRuns([tr('6.1. ', true), tr('O preço registrado nesta Ata apenas poderá ser reajustado após decorrido 1 (um) ano da data de elaboração do orçamento estimado da licitação, mediante aplicação do Índice Nacional de Preços ao Consumidor Amplo – IPCA, fornecido pelo IBGE.')]));
+      children.push(clausulaItemRuns([tr('6.2. ', true), tr('A '), tr('DETENTORA DA ATA ', true), tr('deverá apresentar o pedido formal de reajuste ao '), tr('GERENCIADOR ', true), tr('durante a vigência da Ata e antes da data de eventual formalização da prorrogação do seu prazo de vigência, sob pena de preclusão do direito ao reajustamento.')]));
+      children.push(clausulaItemRuns([tr('6.3. ', true), tr('O pedido de reajuste deverá ser analisado no prazo máximo de 10 (dez) dias e será formalizado mediante termo aditivo.')]));
+      children.push(clausulaItemRuns([tr('6.4. ', true), tr('Aplicado o reajuste na Ata, os contratos formalizados posteriormente à sua concessão já serão firmados com o preço reajustado.')]));
+
+      // ── CLÁUSULA 7 ──
+      children.push(clausulaTit('DA REVISÃO DOS PREÇOS REGISTRADOS'));
+      children.push(clausulaItemRuns([tr('7.1. ', true), tr('Quando o preço registrado se tornar superior ao preço praticado no mercado por motivo superveniente decorrente de força maior, caso fortuito, fato do príncipe ou fatos imprevisíveis ou previsíveis de efeitos incalculáveis, e for inviável a manutenção da Ata nas condições originalmente pactuadas, o '), tr('GERENCIADOR ', true), tr('convocará a '), tr('DETENTORA DA ATA ', true), tr('para negociar a redução do preço registrado.')]));
+      children.push(clausulaItemRuns([tr('7.1.1. ', true), tr('A recusa da '), tr('DETENTORA DA ATA ', true), tr('em reduzir seus preços na forma prevista no item 7.1. implicará o cancelamento parcial ou integral do registro de preços e a liberação da '), tr('DETENTORA DA ATA', true), tr(', sem aplicação de penalidades administrativas.')]));
+      children.push(clausulaItemRuns([tr('7.2. ', true), tr('Quando o preço registrado se tornar superior em virtude da criação, alteração ou extinção de quaisquer tributos ou encargos legais, com comprovada repercussão sobre a Ata, o '), tr('GERENCIADOR ', true), tr('convocará a '), tr('DETENTORA ', true), tr('para proceder à redução dos preços de acordo com os novos encargos.')]));
+      children.push(clausulaItemRuns([tr('7.2.1. ', true), tr('A recusa da '), tr('DETENTORA DA ATA ', true), tr('em reduzir seus preços na forma prevista no item 7.2 implicará o cancelamento parcial ou integral do registro de preços, com aplicação das penalidades administrativas previstas em lei e nesta Ata.')]));
+      children.push(clausulaItemRuns([tr('7.3. ', true), tr('Quando o preço de mercado se tornar superior ao preço registrado, é facultado à '), tr('DETENTORA DA ATA ', true), tr('requerer a revisão dos valores, desde que atendidos os seguintes requisitos:')]));
+      children.push(clausulaItem('a) Comprovação do motivo superveniente decorrente de força maior, caso fortuito, fato do príncipe, fato da Administração ou fato imprevisível ou previsível de efeitos incalculáveis;'));
+      children.push(clausulaItem('b) Demonstração, por meio da apresentação de planilha de custos ou memória de cálculo, quando couber, acompanhada de documentação comprobatória correlata, de que os preços registrados estão desatualizados e se tornaram inviáveis.'));
+      children.push(clausulaItemRuns([tr('7.3.1. ', true), tr('O '), tr('GERENCIADOR ', true), tr('decidirá sobre o pedido de revisão no prazo máximo de 10 (dez) dias, a contar da data de conclusão da instrução do requerimento.')]));
+      children.push(clausulaItemRuns([tr('7.3.2. ', true), tr('Durante o período de análise do pedido, o '), tr('GERENCIADOR', true), tr(', mediante solicitação da '), tr('DETENTORA DA ATA', true), tr(', poderá suspender as novas autorizações de consumo/adesão à Ata de Registro de Preços.')]));
+      children.push(clausulaItemRuns([tr('7.3.3. ', true), tr('Indeferido o pedido de revisão, por ausência de prova efetiva dos requisitos previstos no item 7.3, a '), tr('DENTENTORA DA ATA ', true), tr('fica obrigada a manter os compromissos assumidos pelos preços originalmente registrados, sob pena de cancelamento do registro de preços e aplicação das penalidades administrativas previstas em lei e nesta Ata.')]));
+      children.push(clausulaItemRuns([tr('7.3.4. ', true), tr('Comprovada a desatualização dos preços registrados, a Ata poderá ser revisada e, caso a '), tr('DETENTORA DA ATA ', true), tr('não aceite os novos preços indicados, o Registro de Preços será, parcial ou integralmente, cancelado e a '), tr('DETENTORA DA ATA ', true), tr('liberada do compromisso assumido, sem aplicação de penalidades administrativas.')]));
+      children.push(clausulaItemRuns([tr('7.4. ', true), tr('O registro de preços também poderá ser revisado se a '), tr('DETENTORA DA ATA ', true), tr('formular proposta superveniente para redução dos preços registrados. Caso a proposta de redução tenha repercussão na ordem de preferência de lotes/itens espelhados, somente será aceita se:')]));
+      children.push(clausulaItem('a) respeitar o intervalo mínimo de 20% em relação ao preço registrado.'));
+      children.push(clausulaItem('b) houver comunicação às detentoras dos demais itens/lotes espelhados, facultando-lhes oportunidade de apresentar nova proposta.'));
+      children.push(clausulaItemRuns([tr('7.5. ', true), tr('Qualquer revisão nos preços registrados deve ser formalizada mediante termo aditivo e requer a apresentação de nova proposta de preço e/ou nova planilha de custos e formação de preço, conforme o caso, seguindo o modelo constante do edital.')]));
+      children.push(clausulaItemRuns([tr('7.6. ', true), tr('A revisão dos preços registrados em Ata será aplicada automaticamente aos contratos formalizados posteriormente à sua implantação.')]));
+
+      // ── CLÁUSULA 8 ──
+      children.push(clausulaTit('DA ORDEM DE PREFERÊNCIA NO CONSUMO DA ATA'));
+      children.push(clausulaItemRuns([tr('8.1. ', true), tr('O consumo da Ata deverá ocorrer primeiro no item/lote mais vantajoso, consumindo-se os demais lotes nessa sequência apenas quando exaurido o quantitativo daquele.')]));
+      children.push(clausulaItemRuns([tr('8.2. ', true), tr('Se a mesma empresa vencer a licitação nas cotas ampla e reservada, ou vencer em mais de um item/lote espelhado, com preços distintos, o consumo da Ata deve ocorrer primeiro no item/lote mais vantajoso, devendo ser contratados os demais itens/lotes em sequência apenas após o exaurimento dos quantitativos registrados mais vantajosos.')]));
+      children.push(clausulaItemRuns([tr('8.3. ', true), tr('Se empresas distintas vencerem cotas ampla e reservada com preços iguais, a cota reservada terá prioridade de contratação.')]));
+      children.push(clausulaItemRuns([tr('8.4. ', true), tr('Se empresas distintas venceram itens/lotes espelhados com preços iguais, as microempresas, empresas de pequeno porte e os microempreendedores individuais terão direito de preferência na contratação.')]));
+      children.push(clausulaItemRuns([tr('8.5. ', true), tr('Na impossibilidade de se aplicar o critério previsto no item 8.4, o '), tr('GERENCIADOR ', true), tr('deverá realizar sorteio para a definição da ordem de preferência na contratação.')]));
+
+      // ── CLÁUSULA 9 ──
+      children.push(clausulaTit('DAS CONTRATAÇÕES DECORRENTES DA ATA DE REGISTRO DE PREÇOS'));
+      children.push(clausulaItemRuns([tr('9.1. ', true), tr('A '), tr('DETENTORA DA ATA ', true), tr('está obrigada a celebrar as contratações que dela poderão advir, observadas as condições estabelecidas no Edital, em seus anexos e nesta Ata.')]));
+      children.push(clausulaItemRuns([tr('9.2. ', true), tr('As contratações decorrentes desta Ata de Registro de Preços serão formalizadas mediante a assinatura de termo de contrato, respeitado o prazo de vigência da Ata.')]));
+      children.push(clausulaItemRuns([tr('9.3. ', true), tr('A '), tr('DETENTORA DA ATA ', true), tr('será convocada para assinatura do termo de contrato no prazo de 03 dias úteis a contar da convocação, sob pena de decair o direito à contratação.')]));
+      children.push(clausulaItemRuns([tr('9.4. ', true), tr('O prazo para assinatura do termo de contrato poderá ser prorrogado uma única vez, por igual período, mediante solicitação da '), tr('DETENTORA DA ATA ', true), tr('antes do decurso do prazo assinalado e desde que ocorra motivo justo, aceito pela Administração.')]));
+      children.push(clausulaItemRuns([tr('9.5. ', true), tr('O não comparecimento ou a recusa injustificada da '), tr('DETENTORA DA ATA ', true), tr('em assinar o contrato no prazo assinalado enseja o cancelamento do registro de preços e a aplicação das penalidades previstas no Edital.')]));
+      children.push(clausulaItemRuns([tr('9.5.1. ', true), tr('A instauração do processo de apuração e de aplicação de penalidades compete ao órgão ou entidade interessada na contratação.')]));
+      children.push(clausulaItemRuns([tr('9.6. ', true), tr('Por ocasião da convocação para assinatura do contrato, o órgão ou entidade interessada na contratação deverá consultar a regularidade da '), tr('DETENTORA DA ATA ', true), tr('perante o Cadastro Nacional de Empresas Inidôneas e Suspensas (Ceis) e o Cadastro Nacional de Empresas Punidas (Cnep) e verificar a validade dos documentos de habilitação fiscal, social e trabalhista apresentados na licitação, por meio de consulta aos sítios eletrônicos oficiais, certificando nos autos a regularidade e anexando os documentos obtidos.')]));
+      children.push(clausulaItemRuns([tr('9.6.1. ', true), tr('Se não for possível atualizar os documentos por meio eletrônico, a '), tr('DETENTORA DA ATA ', true), tr('será notificada para, no prazo de 02 (dois) dias úteis, comprovar a sua situação de regularidade, mediante a apresentação das respectivas certidões vigentes, sob pena de decair do direito à contratação e haver o cancelamento do registro de preços.')]));
+      children.push(clausulaItemRuns([tr('9.7. ', true), tr('Nas hipóteses do item 9.5 e 9.6, o '), tr('GERENCIADOR ', true), tr('poderá convocar os integrantes do cadastro de reserva, se houver, ou os licitantes remanescentes, na ordem de classificação, para negociação e assinatura de nova Ata, observado o disposto no art. 90, §§ 2º e 4º da Lei 14.133, de 2021.')]));
+      children.push(clausulaItemRuns([tr('9.8. ', true), tr('A contratação individual de itens registrados em lotes de forma aglutinada somente será admitida se o edital previu critério de aceitabilidade dos preços unitários máximo e se for comprovada a vantajosidade da contratação mediante prévia pesquisa de mercado ou demonstração de que o deságio obtido no valor do item é igual ou superior ao do lote globalmente considerado.')]));
+
+      // ── CLÁUSULA 10 ──
+      children.push(clausulaTit('DAS OBRIGAÇÕES DO ÓRGÃO GERENCIADOR DA ATA'));
+      children.push(clausulaItemRuns([tr('10.1. ', true), tr('O '), tr('ÓRGÃO GERENCIADOR ', true), tr('deverá:')]));
+      const itens101 = [
+        ['10.1.1. ','Assinar, gerenciar e fiscalizar a Ata de Registro de Preços;'],
+        ['10.1.2. ','Divulgar a Ata e suas eventuais alterações, durante toda a sua vigência, no Portal Nacional de Contratações Públicas;'],
+        ['10.1.3. ','Autorizar e gerenciar pedidos de consumo dos órgãos participantes e pedidos de adesão dos não participantes;'],
+        ['10.1.4. ','Observar os quantitativos e limites estabelecidos para os órgãos participantes e não participantes;'],
+        ['10.1.5. ','Remanejar os quantitativos da Ata, quando cabível;'],
+        ['10.1.6. ','Analisar pedidos de reajuste e revisão dos preços registrados, conduzindo as renegociações necessárias;'],
+        ['10.1.7. ','Instaurar processo de apuração e aplicação de penalidade, garantida a ampla defesa e o contraditório, em caso de cometimento de ilícitos decorrentes da Ata de Registro de Preços;'],
+        ['10.1.8. ','Formalizar a prorrogação do prazo de vigência da Ata, quando cabível;'],
+        ['10.1.9. ','Convocar os integrantes do Cadastro de Reserva, se houver, em caso de cancelamento parcial ou integral do registro de preços;'],
+      ];
+      itens101.forEach(([num, txt]) => children.push(clausulaItemRuns([tr(num, true), tr(txt)])));
+
+      // ── CLÁUSULA 11 ──
+      children.push(clausulaTit('DAS OBRIGAÇÕES DA DETENTORA DA ATA'));
+      children.push(clausulaItemRuns([tr('11.1. ', true), tr('A '), tr('DETENTORA DA ATA ', true), tr('obriga-se a:')]));
+      const itens111 = [
+        ['11.1.1. ','Manter o preço registrado e demais condições previstas durante todo o prazo de vigência da Ata de Registro de Preços;'],
+        ['11.1.2. ','Manter, durante toda a vigência da Ata de Registro de Preços e de eventuais contratações decorrentes, as condições de habilitação exigidas para participação na licitação;'],
+        ['11.1.3. ','Assinar os contratos decorrentes desta Ata da Registro de Preços no prazo assinalado.'],
+        ['11.1.4. ','Prestar as informações solicitadas pelo GERENCIADOR, durante o prazo de vigência da Ata de Registro de Preços, no prazo máximo de 05 (cinco) dias úteis após o recebimento da solicitação.'],
+        ['11.1.5. ','Designar preposto para representá-la perante o GERENCIADOR, sempre que for necessário.'],
+      ];
+      itens111.forEach(([num, txt]) => children.push(clausulaItemRuns([tr(num, true), tr(txt)])));
+
+      // ── CLÁUSULA 12 ──
+      children.push(clausulaTit('DA ADESÃO À ATA DE REGISTRO DE PREÇOS POR ÓRGÃOS NÃO PARTICIPANTES'));
+      children.push(clausulaItemRuns([tr('12.1. ', true), tr('A presente Ata de Registro de Preços poderá ser utilizada por qualquer órgão ou entidade da Administração Pública que não tenha participado dos procedimentos iniciais da licitação para o registro de preços, doravante denominado NÃO PARTICIPANTE, mediante anuência do GERENCIADOR.')]));
+      children.push(clausulaItemRuns([tr('12.2. ', true), tr('Cada órgão ou entidade NÃO PARTICIPANTE poderá aderir a até 50% (cinquenta por cento) do quantitativo dos itens registrados na Ata de Registro de Preços.')]));
+      children.push(clausulaItemRuns([tr('12.3. ', true), tr('A soma de todas as adesões por NÃO PARTICIPANTES não poderá exceder ao dobro do quantitativo de cada item registrado, independentemente do número de órgãos não participantes que aderirem.')]));
+      children.push(clausulaItemRuns([tr('12.4. ', true), tr('A adesão do NÃO PARTICIPANTE requer anuência do GERENCIADOR e da DETENTORA DA ATA e será autorizada desde que não haja prejuízo para as obrigações decorrentes desta Ata.')]));
+      children.push(clausulaItemRuns([tr('12.5. ', true), tr('A adesão deverá seguir as condições previstas no Edital e seus anexos, sendo efetivada em até 90 (noventa) dias a contar da autorização do GERENCIADOR.')]));
+
+      // ── CLÁUSULA 13 ──
+      children.push(clausulaTit('DO CANCELAMENTO DO REGISTRO DE PREÇOS'));
+      children.push(clausulaItemRuns([tr('13.1. ', true), tr('O registro de preços da '), tr('DETENTORA DA ATA ', true), tr('será cancelado quando esta:')]));
+      const itens131 = [
+        ['13.1.1. ','Descumprir as condições nela previstas;'],
+        ['13.1.2. ','Não mantiver as condições de habilitação exigidas na licitação;'],
+        ['13.1.3. ','Recusar-se injustificadamente a assinar os contratos decorrentes desta Ata;'],
+        ['13.1.4. ','Recusar-se a reduzir o preço registrado, na hipótese de este tornar-se superior àqueles praticados no mercado;'],
+        ['13.1.5. ','Tiver sua falência decretada ou for dissolvida;'],
+        ['13.1.6. ','Sofrer penalidade administrativa que impeça sua contratação no âmbito da Administração Direta e Indireta do Município de Chã de Alegria-PE, salvo se a sanção não ultrapassar o prazo de vigência desta Ata e não for o GERENCIADOR o responsável por sua aplicação, hipótese em que o registro de preços poderá ser mantido pelo prazo remanescente, após cumprida a penalidade, mediante decisão fundamentada do GERENCIADOR.'],
+      ];
+      itens131.forEach(([num, txt]) => children.push(clausulaItemRuns([tr(num, true), tr(txt)])));
+      children.push(clausulaItemRuns([tr('13.2. ', true), tr('A Ata de Registro de Preços será cancelada também por razões de interesse público ou em decorrência de caso fortuito ou força maior, que prejudique o cumprimento das obrigações definidas nesta Ata de Registro de Preços, devidamente comprovados e justificados.')]));
+      children.push(clausulaItemRuns([tr('13.3. ', true), tr('A '), tr('ATA DE REGISTRO DE PREÇOS ', true), tr('poderá ser cancelada em caso de extinção antecipada do contrato dela decorrente firmado pelo '), tr('GERENCIADOR', true), tr('.')]));
+      children.push(clausulaItemRuns([tr('13.4. ', true), tr('Será assegurado o contraditório e a ampla defesa antes do cancelamento do registro de preços, ressalvada a hipótese de que trata o item 13.1.6.')]));
+
+      // ── CLÁUSULA 14 ──
+      children.push(clausulaTit('DAS INFRAÇÕES E SANÇÕES ADMINISTRATIVAS'));
+      children.push(clausulaItemRuns([tr('14.1. ', true), tr('Comete infração administrativa a '), tr('DETENTORA DA ATA ', true), tr('que:')]));
+      children.push(clausulaItemRuns([tr('14.1.1. ', true), tr('não assinar o contrato decorrente desta Ata dentro do prazo estipulado;')]));
+      children.push(clausulaItemRuns([tr('14.1.2. ', true), tr('recusar-se a reduzir os preços registrados diante da superveniente criação, alteração ou extinção de tributos ou encargos legais com comprovada repercussão sobre a Ata;')]));
+      children.push(clausulaItemRuns([tr('14.1.3. ', true), tr('recusar-se a manter os preços registrados após indeferimento do seu pedido de revisão.')]));
+      children.push(clausulaItemRuns([tr('14.2. ', true), tr('A penalidade de multa será aplicada de acordo com as seguintes regras:')]));
+      children.push(clausulaItemRuns([tr('14.2.1. ', true), tr('Multa de 1% (um por cento) a 10% (dez por cento) sobre o valor total da Ata, observado o valor mínimo de R$ 10.000,00 (dez mil reais) e o máximo de R$ 100.000,00 (cem mil reais), a ser aplicada a quem cometer a infração prevista no item 14.1.1 desta Ata;')]));
+      children.push(clausulaItemRuns([tr('14.2.2. ', true), tr('Multa de 0,5% (cinco décimos por cento) a 5% (cinco por cento) sobre o valor total da Ata, observado o valor mínimo de R$ 5.000,00 (cinco mil reais) e máximo de R$ 50.000,00 (cinquenta mil reais), a ser aplicada em caso do cometimento das infrações previstas nos itens 14.1.2 e 14.1.3. desta Ata.')]));
+      children.push(clausulaItemRuns([tr('14.3. ', true), tr('Além da multa aplicada, é aplicável a penalidade de Impedimento de licitar e contratar com o Município de Chã de Alegria, nos seguintes casos e condições:')]));
+      children.push(clausulaItemRuns([tr('14.3.1. ', true), tr('na infração prevista no item 14.1.1: de 6 a 12 meses;')]));
+      children.push(clausulaItemRuns([tr('14.3.2. ', true), tr('nas infrações previstas nos itens 14.1.2. e 14.1.3: até 6 meses.')]));
+      children.push(clausulaItemRuns([tr('14.4. ', true), tr('Na fixação da dosimetria das sanções previstas nesta Ata, serão observados os mesmos critérios e diretrizes fixados no edital da licitação.')]));
+      children.push(clausulaItemRuns([tr('14.5. ', true), tr('A aplicação das sanções deverá ser precedida de processo administrativo, garantidos os princípios da ampla defesa e contraditório, a ser instaurado no âmbito da Comissão Permanente de Apuração e Aplicação de Penalidades – CPAAP, no caso de cometimento da infração prevista no item 14.1.1, e do '), tr('GERENCIADOR', true), tr(', quando se tratar das infrações previstas nos itens 14.1.2 e 14.1.3.')]));
+
+      // ── CLÁUSULA 15 ──
+      children.push(clausulaTit('DA PUBLICAÇÃO'));
+      children.push(clausulaItemRuns([tr('15.1. ', true), tr('Esta Ata de Registro de Preço será publicada no Portal Nacional de Contratações Públicas (PNCP) como condição de sua eficácia, devendo a sua divulgação ser mantida durante toda a vigência.')]));
+
+      // ── CLÁUSULA 16 ──
+      children.push(clausulaTit('DO FORO'));
+      children.push(clausulaItemRuns([tr('16.1. ', true), tr(`Fica eleito o Foro da Comarca de ${d.orgao.comarca}-PE para os litígios decorrentes deste instrumento, com prejuízo a qualquer outro, por mais privilegiado que seja.`)]));
+
+      // Local e data
+      children.push(new Paragraph({ spacing: { before: 280, after: 400 } }));
+      children.push(new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 400 },
+        children: [tr(`Chã de Alegria-PE, ${dataExtenso(d.dataAss)}.`)]
+      }));
+
+      // ASSINATURAS — 2 colunas conforme modelo [4540, 4532]
+      const topLine = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+      children.push(new Table({
+        width: { size: CONTENT_W, type: WidthType.DXA },
+        columnWidths: [4540, 4532],
+        rows: [new TableRow({ children: [
+          new TableCell({
+            borders: { ...noBorders, top: topLine },
+            width: { size: 4540, type: WidthType.DXA },
+            margins: { top: 80, bottom: 80, left: 80, right: 80 },
+            children: [
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr(d.orgao.representante, true, SZ)] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr(d.orgao.nome, false, SZ)] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr('ÓRGÃO GERENCIADOR', false, SZ)] }),
+            ]
+          }),
+          new TableCell({
+            borders: { ...noBorders, top: topLine },
+            width: { size: 4532, type: WidthType.DXA },
+            margins: { top: 80, bottom: 80, left: 80, right: 80 },
+            children: [
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr(d.repEmp || '____________________', true, SZ)] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr(d.emp.razaoSocial, false, SZ)] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [tr('EMPRESA REGISTRADA', false, SZ)] }),
+            ]
+          }),
+        ]})]
+      }));
+
+      // Gerar e baixar
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { width: 11906, height: 16838 },
+              margin: { top: 1702, right: 1416, bottom: 1701, left: 1418 }
+            }
+          },
+          children
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ATA_SRP_${d.orgaoSigla}_N_${d.numAtaFormatado}-2026_-_${d.emp.razaoSocial.replace(/[^A-Za-z0-9]/g,'_').substring(0,30)}.docx`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      generated++;
+
+      await new Promise(r => setTimeout(r, 800));
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Registrar no mapa de numeração
+    registrarAtasGeradas(orgaoSigla, numInicial, cnpjsGerados);
+
+    statusEl.innerHTML = '';
+    mostrarAlerta('sucesso', `✅ ${generated} ata(s) gerada(s) com sucesso! Verifique os downloads.`);
+
+  } catch (err) {
+    console.error('Erro ao gerar DOCX:', err);
+    statusEl.innerHTML = '';
+    mostrarAlerta('erro', `❌ Erro ao gerar: ${err.message}`);
+  }
+}
+
+// =============================================
+//  RESUMO
+// =============================================
+function renderizarResumo() {
+  if (!Object.keys(empresas).length) return;
+  const totalGeral = Object.values(empresas).reduce((s,e) => s + e.itens.reduce((si,i) => si+i.vlTotal, 0), 0);
+  let html = `<div class="total-destaque" style="margin-bottom:16px">
+    <div><div class="label">Valor Total da Licitação</div><div class="valor">${formatBRL(totalGeral)}</div></div>
+    <div style="text-align:right"><div class="label">${Object.keys(empresas).length} Empresa(s)</div>
+    <div style="font-size:.9rem;opacity:.8">${planilhaData.length} Itens</div></div>
+  </div>
+  <div class="itens-table-wrap"><table class="itens-table">
+    <thead><tr><th>Empresa</th><th>CNPJ</th><th style="text-align:center">Itens</th><th style="text-align:right">Valor Total</th></tr></thead>
+    <tbody>`;
+  Object.values(empresas).forEach(emp => {
+    const t = emp.itens.reduce((s,i) => s+i.vlTotal, 0);
+    html += `<tr>
+      <td><strong>${emp.razaoSocial}</strong></td>
+      <td style="font-family:'IBM Plex Mono';font-size:.75rem">${emp.cnpj}</td>
+      <td style="text-align:center"><span class="tag tag-azul">${emp.itens.length}</span></td>
+      <td style="text-align:right" class="valor-brl">${formatBRL(t)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('resumoContent').innerHTML = html;
+}
+
+// =============================================
+//  ALERTAS
+// =============================================
+function mostrarAlerta(tipo, msg) {
+  const cls = { info:'alert-info', sucesso:'alert-sucesso', erro:'alert-erro', aviso:'alert-aviso' };
+  const div = document.getElementById('alertaArea');
+  div.innerHTML = `<div class="alert ${cls[tipo]||'alert-info'}">${msg}</div>`;
+  if (tipo !== 'erro') setTimeout(() => { div.innerHTML = ''; }, 8000);
+}
+
+// =============================================
+//  INICIALIZAÇÃO
+// =============================================
+document.getElementById('dataAssinatura').value = new Date().toISOString().split('T')[0];
+document.getElementById('dataHomologacao').value = new Date().toISOString().split('T')[0];
+// Carregar mapa do localStorage ao iniciar
+atualizarMapaUI();
+sugerirProximoNumero();
+</script>
+</body>
+</html>

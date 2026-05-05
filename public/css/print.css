@@ -1,0 +1,43 @@
+@media print {
+  /* Oculta elementos de navegação e filtros */
+  header, .rel-filtros, .rel-acoes, .btn, button,
+  .tabs, nav, .sidebar, .modal { display: none !important; }
+
+  body { background: white; color: black; font-family: Arial, sans-serif; font-size: 11pt; }
+
+  .main-layout { display: block; padding: 0; }
+  .content { gap: 0; }
+  .card { box-shadow: none; border: none; }
+  .card-header { background: #1A3A5C !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Relatório */
+  .rel-tabela th {
+    background: #1A3A5C !important;
+    color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rel-tabela tr:hover td { background: none; }
+  .rel-tabela td { padding: 5px 8px; font-size: 9.5pt; }
+  .rel-tabela-wrap { border: 1px solid #ccc; }
+
+  .summary-card { break-inside: avoid; }
+  .rel-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  /* Cabeçalho de impressão */
+  .print-header { display: block !important; text-align: center; margin-bottom: 20px; }
+  .print-header h1 { font-size: 14pt; font-weight: bold; color: #1A3A5C; }
+  .print-header p { font-size: 9pt; color: #555; margin-top: 4px; }
+  .print-header .print-data { font-size: 8pt; color: #888; margin-top: 8px; }
+
+  /* Rodapé de impressão */
+  @page { margin: 2cm; }
+  .print-footer { position: fixed; bottom: 0; width: 100%; font-size: 8pt; color: #888; text-align: center; border-top: 1px solid #ddd; padding-top: 4px; }
+
+  a { color: inherit; text-decoration: none; }
+  .tag { background: none !important; border: 1px solid #ccc; }
+}
+
+/* Ocultar por padrão (visível só na impressão) */
+.print-header { display: none; }
+.print-footer { display: none; }

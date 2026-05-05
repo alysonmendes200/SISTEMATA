@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Ata SRP — Chã de Alegria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/print.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brasao">⚖️</div>
+    <div class="header-titulo">
+      <h1>Gerador de Ata de Registro de Preços</h1>
+      <p>Prefeitura Municipal de Chã de Alegria — Lei 14.133/2021</p>
+    </div>
+    <nav class="header-nav">
+      <a href="/app.html" class="nav-link ativo">Gerador</a>
+      <a href="/reports.html" class="nav-link">Relatórios</a>
+      <a href="/admin.html" class="nav-link" id="navAdmin" style="display:none">Admin</a>
+      <div class="user-badge">
+        <span>👤</span>
+        <span id="userNome">—</span>
+        <span class="role" id="userRole"></span>
+      </div>
+      <button class="btn-logout" id="btnLogout">Sair</button>
+    </nav>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 1 · Planilha de Vencedores (BNC)</div>
+      <div class="card-body">
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('xlsxInput').click()">
+          <div class="icon">📊</div>
+          <p><strong>Clique ou arraste</strong> o relatório de vencedores exportado do BNC</p>
+          <p style="margin-top:4px;font-size:.73rem">Arquivo .xlsx</p>
+        </div>
+        <input type="file" id="xlsxInput" accept=".xlsx,.xls">
+        <div id="planilhaStatus"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 2 · Dados do Processo</div>
+      <div class="card-body">
+        <div class="field">
+          <label>Órgão Gerenciador</label>
+          <select id="orgaoGerenciador">
+            <optgroup label="Prefeitura Municipal">
+              <option value="PMCA">PMCA — Prefeitura Municipal de Chã de Alegria</option>
+            </optgroup>
+            <optgroup label="Fundos Municipais">
+              <option value="FMS">FMS — Fundo Municipal de Saúde</option>
+              <option value="FME">FME — Fundo Municipal de Educação</option>
+              <option value="FMAS">FMAS — Fundo Municipal de Assistência Social</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Nº Processo</label>
+            <input type="text" id="numProcesso" placeholder="011/2026">
+          </div>
+          <div class="field">
+            <label>Nº Pregão</label>
+            <input type="text" id="numPregao" placeholder="004/2026">
+          </div>
+        </div>
+        <div class="field">
+          <label>Data de Homologação</label>
+          <input type="date" id="dataHomologacao">
+        </div>
+        <div class="field">
+          <label>Data de Assinatura da Ata</label>
+          <input type="date" id="dataAssinatura">
+        </div>
+        <div class="field">
+          <label>Objeto da Licitação</label>
+          <textarea id="objetoLicitacao" rows="3" placeholder="Registro de Preços, pelo prazo de 12 (doze) meses, para futura aquisição..."></textarea>
+        </div>
+        <div class="field">
+          <label>Secretaria(s) Participante(s)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+            <span class="orgao-pill" data-val="Secretaria Municipal de Saúde">Saúde</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Educação">Educação</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Assistência Social">Assist. Social</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Administração">Administração</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Obras">Obras</span>
+            <span class="orgao-pill" data-val="Secretaria Municipal de Finanças">Finanças</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="secretariaCustom" placeholder="Outra secretaria..." style="flex:1">
+            <button id="btnAddSec" class="btn btn-secundario" style="width:auto;padding:8px 12px;font-size:.78rem">+ Add</button>
+          </div>
+          <div id="secretariasSelecionadas" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;min-height:28px"></div>
+          <div class="helper-text">Selecione uma ou mais secretarias.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 3 · Numeração das Atas</div>
+      <div class="card-body">
+        <div class="field">
+          <label>Número Inicial da Ata</label>
+          <input type="number" id="numAtaInicial" placeholder="Ex: 8" min="1" max="999">
+          <div class="helper-text" id="dicaNumeracao">Sequência automática, uma ata por empresa</div>
+        </div>
+        <div id="previewNumeracao"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> 4 · Mapa de Atas Geradas</div>
+      <div class="card-body" style="padding:12px">
+        <div id="mapaAtasContent">
+          <div class="mapa-vazio">Carregando histórico...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div id="alertaArea"></div>
+
+    <div class="card" id="cardEmpresas" style="display:none">
+      <div class="card-header"><span class="dot"></span> Empresas Vencedoras — Revisão de Dados</div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          ℹ️ Os dados são consultados automaticamente via CNPJ. Complete o representante legal, CPF e RG de cada empresa.
+        </div>
+        <div id="empresasContainer"></div>
+      </div>
+    </div>
+
+    <div class="card" id="cardResumo" style="display:none">
+      <div class="card-header"><span class="dot"></span> Resumo da Licitação</div>
+      <div class="card-body">
+        <div id="resumoContent"></div>
+      </div>
+    </div>
+
+    <div class="card" id="cardAcoes" style="display:none">
+      <div class="card-header"><span class="dot"></span> Ações Finais</div>
+      <div class="card-body">
+        <div id="statusGeracao"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:4px">
+          <button class="btn btn-secundario" id="btnPreview" style="padding:14px">
+            👁 Pré-visualizar
+          </button>
+          <button class="btn btn-ouro" id="btnGerarAtas" style="padding:14px;font-size:.95rem">
+            📄 Gerar Atas (.docx)
+          </button>
+          <button class="btn btn-primary" id="btnGerarExtrato" style="padding:14px">
+            📋 Gerar Extrato (D.O./PNCP)
+          </button>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px;margin-bottom:0">
+          💡 Revise os dados das empresas antes de gerar. Os arquivos Word serão baixados automaticamente, um por empresa.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL PRÉ-VISUALIZAÇÃO -->
+<div id="previewModal">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <div class="modal-label">
+        <span class="dot"></span>
+        Pré-visualização — <span id="previewEmpresaNome">Empresa</span>
+      </div>
+      <select id="seletorEmpresaPreview" class="modal-select"></select>
+      <button class="btn-fechar" id="btnFecharModal" title="Fechar (ESC)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ata-preview" id="ataPreviewContent"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secundario" id="btnFecharModal2" style="width:auto;padding:9px 22px">Fechar</button>
+      <button class="btn btn-ouro" id="btnGerarDoModal" style="width:auto;padding:9px 22px">📄 Gerar Atas (.docx)</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

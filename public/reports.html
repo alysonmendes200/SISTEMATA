@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios — Gerador de Ata SRP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/print.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brasao">⚖️</div>
+    <div class="header-titulo">
+      <h1>Relatórios de Atas SRP</h1>
+      <p>Prefeitura Municipal de Chã de Alegria — Lei 14.133/2021</p>
+    </div>
+    <nav class="header-nav">
+      <a href="/app.html" class="nav-link">Gerador</a>
+      <a href="/reports.html" class="nav-link ativo">Relatórios</a>
+      <a href="/admin.html" class="nav-link" id="navAdmin" style="display:none">Admin</a>
+      <div class="user-badge">
+        <span>👤</span>
+        <span id="userNome">—</span>
+        <span class="role" id="userRole"></span>
+      </div>
+      <button class="btn-logout" id="btnLogout">Sair</button>
+    </nav>
+  </div>
+</header>
+
+<div style="max-width:1400px;margin:0 auto;padding:28px 24px">
+
+  <!-- Cabeçalho de impressão (oculto na tela) -->
+  <div class="print-header">
+    <h1>Relatório de Atas de Registro de Preços</h1>
+    <p>Prefeitura Municipal de Chã de Alegria — PE</p>
+    <div class="print-data" id="printDataInfo"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><span class="dot"></span> Filtros do Relatório</div>
+    <div class="card-body">
+      <div class="rel-filtros">
+        <div class="field">
+          <label>Órgão</label>
+          <select id="filtroOrgao">
+            <option value="">Todos os órgãos</option>
+            <option value="PMCA">PMCA</option>
+            <option value="FMS">FMS</option>
+            <option value="FME">FME</option>
+            <option value="FMAS">FMAS</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Secretaria</label>
+          <select id="filtroSecretaria">
+            <option value="">Todas as secretarias</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Assistência Social">Assistência Social</option>
+            <option value="Administração">Administração</option>
+            <option value="Obras">Obras</option>
+            <option value="Finanças">Finanças</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ano</label>
+          <input type="number" id="filtroAno" value="" min="2024" max="2030" placeholder="Todos">
+        </div>
+        <div class="field">
+          <label>Data inicial</label>
+          <input type="date" id="filtroDataIni">
+        </div>
+        <div class="field">
+          <label>Data final</label>
+          <input type="date" id="filtroDataFim">
+        </div>
+        <div class="field" style="align-self:flex-end">
+          <button class="btn btn-primary btn-sm" id="btnFiltrar" style="width:auto;padding:9px 20px">🔍 Filtrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertaRel"></div>
+
+  <div class="card">
+    <div class="card-header"><span class="dot"></span> Atas Geradas</div>
+    <div class="card-body">
+      <div class="rel-acoes">
+        <button class="btn btn-secundario btn-sm" onclick="window.print()" style="width:auto;padding:8px 16px">🖨️ Imprimir / PDF</button>
+        <button class="btn btn-secundario btn-sm" id="btnExportCSV" style="width:auto;padding:8px 16px">📊 Exportar CSV</button>
+      </div>
+
+      <!-- Resumo por órgão -->
+      <div class="rel-summary" id="relSummary"></div>
+
+      <div class="rel-tabela-wrap">
+        <table class="rel-tabela" id="relTabela">
+          <thead>
+            <tr>
+              <th>Nº Ata</th>
+              <th>Órgão</th>
+              <th>Empresa</th>
+              <th>CNPJ</th>
+              <th>Processo</th>
+              <th>Secretaria</th>
+              <th style="text-align:right">Valor Total</th>
+              <th>Gerado por</th>
+              <th>Data/Hora</th>
+            </tr>
+          </thead>
+          <tbody id="relTbody">
+            <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--texto-suave)">Use os filtros acima para consultar as atas geradas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="relPaginacao" style="margin-top:12px;font-size:.8rem;color:var(--texto-suave)"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="print-footer">
+  Gerado em <span id="printDataRodape"></span> — Prefeitura Municipal de Chã de Alegria/PE — Sistema Gerador de Ata SRP
+</div>
+
+<script type="module" src="/js/reports.js"></script>
+</body>
+</html>

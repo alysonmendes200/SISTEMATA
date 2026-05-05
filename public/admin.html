@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração — Gerador de Ata SRP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brasao">⚖️</div>
+    <div class="header-titulo">
+      <h1>Administração do Sistema</h1>
+      <p>Prefeitura Municipal de Chã de Alegria — Usuário Master</p>
+    </div>
+    <nav class="header-nav">
+      <a href="/app.html" class="nav-link">Gerador</a>
+      <a href="/reports.html" class="nav-link">Relatórios</a>
+      <a href="/admin.html" class="nav-link ativo">Admin</a>
+      <div class="user-badge">
+        <span>👤</span>
+        <span id="userNome">—</span>
+        <span class="role">Master</span>
+      </div>
+      <button class="btn-logout" id="btnLogout">Sair</button>
+    </nav>
+  </div>
+</header>
+
+<div style="max-width:1200px;margin:0 auto;padding:28px 24px">
+
+  <div id="alertaAdmin"></div>
+
+  <div class="tabs">
+    <button class="tab-btn ativo" data-tab="usuarios">Usuários</button>
+    <button class="tab-btn" data-tab="auditoria">Log de Auditoria</button>
+  </div>
+
+  <!-- Aba Usuários -->
+  <div class="tab-pane ativo" id="tab-usuarios">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><span class="dot"></span> Novo Usuário</div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;align-items:flex-end">
+          <div class="field mb0"><label>Nome</label><input type="text" id="novoNome" placeholder="Nome completo"></div>
+          <div class="field mb0"><label>E-mail</label><input type="email" id="novoEmail" placeholder="email@dominio.com"></div>
+          <div class="field mb0"><label>Senha</label><input type="password" id="novaSenha" placeholder="Senha segura"></div>
+          <div class="field mb0">
+            <label>Perfil</label>
+            <select id="novoRole">
+              <option value="user">Usuário</option>
+              <option value="master">Master (Admin)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnCriarUsuario" style="width:auto;padding:9px 18px;align-self:flex-end">+ Criar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> Usuários Cadastrados</div>
+      <div class="card-body" style="padding:0">
+        <div class="rel-tabela-wrap" style="border:none;border-radius:0">
+          <table class="rel-tabela" id="tabelaUsuarios">
+            <thead><tr>
+              <th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Desde</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="tbodyUsuarios">
+              <tr><td colspan="6" style="text-align:center;padding:20px">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aba Auditoria -->
+  <div class="tab-pane" id="tab-auditoria">
+    <div class="card">
+      <div class="card-header"><span class="dot"></span> Log de Auditoria</div>
+      <div class="card-body" style="padding:0">
+        <div class="rel-tabela-wrap" style="border:none;border-radius:0">
+          <table class="rel-tabela" id="tabelaAuditoria">
+            <thead><tr>
+              <th>Data/Hora</th><th>Usuário</th><th>E-mail</th><th>Ação</th><th>Detalhes</th><th>IP</th>
+            </tr></thead>
+            <tbody id="tbodyAuditoria">
+              <tr><td colspan="6" style="text-align:center;padding:20px">Clique na aba para carregar</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px;display:flex;gap:10px">
+          <button class="btn btn-secundario btn-sm" id="btnMaisLogs" style="width:auto;padding:8px 16px">Carregar mais</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

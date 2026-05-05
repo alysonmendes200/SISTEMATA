@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Gerador de Ata SRP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="login-page">
+
+<div class="login-card">
+  <div class="login-header">
+    <div class="brasao">⚖️</div>
+    <h2>Gerador de Ata SRP</h2>
+    <p>Prefeitura Municipal de Chã de Alegria</p>
+  </div>
+  <div class="login-body">
+    <div class="login-erro" id="loginErro"></div>
+
+    <div class="field">
+      <label>E-mail</label>
+      <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" id="btnLogin">Entrar</button>
+
+    <div id="googleArea" style="display:none">
+      <div class="login-divider">ou</div>
+      <a id="linkGoogle" href="/auth/google">
+        <button type="button" class="btn-google">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZmlsbD0iI0ZGQzEwNyIgZD0iTTQzLjYxMSwyMC4wODNINDJWMjBIMjR2OGgxMS4zMDNjLTEuNjQ5LDQuNjU3LTYuMDgsMTAtMTEuMzAzLTEwYy02LjYyNywwLTEyLDUuMzczLTEyLDEyczUuMzczLDEyLDEyLDEyYzMuMDU5LDAsNS44NDItMS4xNTQsNy45NjEtMy4wMzlsNS42NTgsNS42NThDMzQuMDQ2LDQyLjUyMiwyOS4yNjgsNDUsMjQsNDVDMTIuOTU1LDQ1LDQsMzYuMDQ1LDQsMjVTMTIuOTU1LDUsMjQsNWM1LjA3OSwwLDkuNzAyLDEuOTUzLDEzLjI0LDUuMTFsNi4yODItNi4yODJDMzkuMzA4LDEuMzUyLDMxLjk4MiwtMiwyNCwtMkMxMC43NDUsLTIsMCwxMCwwLDI0czEwLjc0NSwyNiwyNCwyNmMxMi45MjgsMCwyNC0xMC43NDUsMjQtMjRDNDgsMjIuNjU5LDQ3LjkzNiwyMS4yMyw0My42MTEsMjAuMDgzeiIvPjxwYXRoIGZpbGw9IiNGRjNEMDAiIGQ9Ik02LjMwNiwxNC42OTFsNi41NzEsNC44MTlDMTQuNjU1LDE1LjEwOCwxOC45NjEsMTIsMjQsMTJjMy4wNTksMCw1Ljg0MiwxLjE1NCw3Ljk2MSwzLjAzOWw1LjY1Ny01LjY1N0MzNC4wNDYsNS40NzgsMjkuMjY4LDMsMjQsM0MxNi4zMTgsMyw5LjY1Niw3Ljk0Nyw2LjMwNiwxNC42OTF6Ii8+PHBhdGggZmlsbD0iIzRDQUY1MCIgZD0iTTI0LDQ1YzUuMTY2LDAsMTAuMDItMi4wNzUsMTMuNjI4LTUuNDUybC02LjE3NS01LjIzOUM1LjQ2LDM3LjIyMiwxNi43NDMsNDAsMjQsNDBjNC44OTksMCw5LjQwMy0xLjk2MywxMi42NS01LjE0bC02LjE3NS01LjIzOUMzMS4xMDksMzMuMjY0LDI3LjczMCwzNSwyNCwzNWMtNS4yMjMsMC05LjY1NC01LjM0My0xMS4zMDMtMTBIMjR2LThoLTE5LjNDNC43OTIsMTguNjkxLDQsMjEuMjU0LDQsMjVDNCwzNi4wNDUsMTIuOTU1LDQ1LDI0LDQ1eiIvPjxwYXRoIGZpbGw9IiMxOTc2RDIiIGQ9Ik00My42MTEsMjAuMDgzSDQyVjIwSDI0djhoMTEuMzAzYy0wLjc5MiwyLjIzNy0yLjIzMSw0LjE2Ni00LjA4Nyw1LjU3MWwwLjAxLDAuMDA3bDYuMTk3LDUuMjM3QzM2LjcxMiw0MS4yNzksNDgsMzMsNDgsMjVDNDgsMjIuNjU5LDQ3LjkzNiwyMS4yMyw0My42MTEsMjAuMDgzeiIvPjwvc3ZnPg==" alt="Google">
+          Entrar com Google
+        </button>
+      </a>
+    </div>
+
+    <p style="text-align:center;font-size:.72rem;color:var(--texto-suave);margin-top:20px">
+      Lei 14.133/2021 — Registro de Preços<br>
+      Prefeitura Municipal de Chã de Alegria–PE
+    </p>
+  </div>
+</div>
+
+<script type="module" src="/js/login.js"></script>
+</body>
+</html>
